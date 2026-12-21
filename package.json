@@ -3,11 +3,11 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
     "ios": "react-native run-ios",
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint .",
-    "start": "react-native start",
+    "start": "react-native start --port 8082",
+    "android": "adb reverse tcp:8081 tcp:8082 && react-native run-android --port 8082 --active-arch-only",
     "test": "jest"
   },
   "dependencies": {
