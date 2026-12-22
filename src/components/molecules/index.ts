@@ -5,6 +5,7 @@ export * from './FilterChip';
 export * from './FormField';
 export * from './IngredientRow';
 export * from './JournalEntryCard';
+export * from './PasswordField';
 export * from './RatingStars';
 export * from './RecipeCard';
 export * from './SearchBar';
