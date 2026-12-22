@@ -1,10 +1,13 @@
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/theme';
-import { DesignPreviewScreen } from '@/screens/DesignPreviewScreen';
+import { PreviewTabs } from '@/screens/preview/PreviewTabs';
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <DesignPreviewScreen />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <PreviewTabs />
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

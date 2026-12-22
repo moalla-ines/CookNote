@@ -1,4 +1,4 @@
-// Direction « Chaleureux doux » : beige, terracotta, olive.
+// Direction « Chaleureux doux », alignée sur les maquettes : beige, orange cuit, vert herbes.
 // Chaque couleur d'accent a une version "Soft" (fond pastel) et sa couleur de texte "on...Soft".
 export interface ColorPalette {
   background: string;
@@ -21,51 +21,57 @@ export interface ColorPalette {
   error: string;
   errorSoft: string;
   onErrorSoft: string;
+  star: string;
+  overlay: string;
 }
 
 export const lightColors: ColorPalette = {
-  background: '#FAF5EE',
+  background: '#FAF6F0',
   surface: '#FFFFFF',
-  surfaceAlt: '#F3ECE3',
-  border: '#EDE3D7',
-  text: '#3A2E25',
-  textMuted: '#86776A',
-  primary: '#B5553C',
+  surfaceAlt: '#F3EDE4',
+  border: '#E9E0D4',
+  text: '#1F1A16',
+  textMuted: '#6F655C',
+  primary: '#D35F17',
   onPrimary: '#FFFFFF',
-  primarySoft: '#F2DDD3',
-  onPrimarySoft: '#7A3322',
-  secondary: '#6B7F3A',
+  primarySoft: '#FBE6D6',
+  onPrimarySoft: '#9A3F0B',
+  secondary: '#3E7C4A',
   onSecondary: '#FFFFFF',
-  secondarySoft: '#E6EBD8',
-  onSecondarySoft: '#47562A',
-  warning: '#A8661A',
-  warningSoft: '#F6E6CC',
-  onWarningSoft: '#6E4310',
+  secondarySoft: '#E3F0E3',
+  onSecondarySoft: '#2F6B3A',
+  warning: '#B7791F',
+  warningSoft: '#FCEFD2',
+  onWarningSoft: '#7A4E0E',
   error: '#B3261E',
-  errorSoft: '#F6DEDB',
+  errorSoft: '#F8E0DD',
   onErrorSoft: '#8C1D18',
+  star: '#E0A526',
+  overlay: 'rgba(20, 12, 6, 0.45)',
 };
 
-// Sombre doux : fond brun très foncé plutôt que noir, couleurs désaturées.
+// Sombre doux : brun très foncé plutôt que noir, couleurs désaturées.
 export const darkColors: ColorPalette = {
-  background: '#1E1915',
-  surface: '#28211C',
-  surfaceAlt: '#322A23',
-  border: '#3A312A',
-  text: '#F1E8DF',
-  textMuted: '#B3A496',
-  primary: '#D9826A',
-  onPrimary: '#2A1610',
-  primarySoft: '#4A2E25',
-  onPrimarySoft: '#F2C6B6',
-  secondary: '#A9BC7A',
-  onSecondary: '#1E2410',
-  secondarySoft: '#353D25',
-  onSecondarySoft: '#D3DFB4',
-  warning: '#E0AE6A',
-  warningSoft: '#47361F',
-  onWarningSoft: '#F2D7AE',
-  error: '#E8948C',
+  background: '#1C1814',
+  surface: '#26211C',
+  surfaceAlt: '#302A24',
+  border: '#3B342D',
+  text: '#F3ECE4',
+  textMuted: '#B5A99C',
+  primary: '#F08A4B',
+  onPrimary: '#24150A',
+  primarySoft: '#4A2F1D',
+  onPrimarySoft: '#F8C9A8',
+  secondary: '#8CC49A',
+  onSecondary: '#10241A',
+  secondarySoft: '#263A2B',
+  onSecondarySoft: '#BFE3C6',
+  warning: '#E5B864',
+  warningSoft: '#45351C',
+  onWarningSoft: '#F4D9A6',
+  error: '#EE968E',
   errorSoft: '#4A2523',
   onErrorSoft: '#F5C9C4',
+  star: '#F0BE4A',
+  overlay: 'rgba(0, 0, 0, 0.5)',
 };

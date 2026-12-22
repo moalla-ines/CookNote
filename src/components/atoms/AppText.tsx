@@ -1,15 +1,9 @@
 import { Text, type TextProps } from 'react-native';
 import { useTheme, type ColorPalette, type TextVariant } from '@/theme';
 
-// Seules les couleurs prévues pour du texte sont autorisées.
-type TextColor = Extract<
-  keyof ColorPalette,
-  'text' | 'textMuted' | 'primary' | 'secondary' | 'error' | 'onPrimary' | 'onPrimarySoft'
->;
-
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
-  color?: TextColor;
+  color?: keyof ColorPalette;
   align?: 'left' | 'center' | 'right';
 }
 

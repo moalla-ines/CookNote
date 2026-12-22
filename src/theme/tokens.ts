@@ -13,16 +13,17 @@ export const spacing = {
 export const radius = {
   sm: 8,
   md: 12,
-  lg: 20,
+  lg: 16,
   full: 999,
 } as const;
 
-export type TextVariant = 'title' | 'subtitle' | 'body' | 'caption' | 'label';
+export type TextVariant = 'title' | 'heading' | 'subtitle' | 'body' | 'caption' | 'label';
 
 export const typography: Record<TextVariant, TextStyle> = {
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700', letterSpacing: -0.3 },
-  subtitle: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
-  body: { fontSize: 16, lineHeight: 22, fontWeight: '400' },
+  heading: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  subtitle: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
+  body: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
-  label: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  label: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
 };
