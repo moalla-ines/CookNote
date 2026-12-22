@@ -1,7 +1,7 @@
 import type { JournalEntry, Recipe } from '@/types';
 
-// Données d'exemple pour les écrans d'aperçu uniquement.
-// Les vrais écrans liront les stores, jamais le JSON directement.
+// TEMPORAIRE : données d'exemple en attendant les stores Zustand.
+// Ce fichier sera supprimé quand les écrans liront les stores (jamais le JSON directement).
 export const sampleRecipe: Recipe = {
   id: 'r-001',
   title: 'Pâtes au thon',
