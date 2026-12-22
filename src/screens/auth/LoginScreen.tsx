@@ -1,19 +1,41 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View, type TextInputInstance } from 'react-native';
 import { ChefHat } from 'lucide-react-native';
 import { useTheme } from '@/theme';
+import type { LoginInput } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { AuthStackScreenProps } from '@/navigation/types';
+import { hasErrors, validateLogin, type FormErrors } from '@/utils/validators';
 import { AppText, Button, Icon } from '@/components/atoms';
-import { FormField } from '@/components/molecules';
+import { FormField, PasswordField } from '@/components/molecules';
 import { AppLayout } from '@/components/templates';
 
 export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   const { theme } = useTheme();
   const { spacing } = theme;
-  const signInDemo = useAuthStore((state) => state.signInDemo);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const login = useAuthStore((state) => state.login);
+  const passwordRef = useRef<TextInputInstance>(null);
+
+  const [form, setForm] = useState<LoginInput>({ email: '', password: '' });
+  const [errors, setErrors] = useState<FormErrors<LoginInput>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Modifier un champ efface son erreur.
+  const update = (field: keyof LoginInput) => (value: string) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+    setFormError(null);
+  };
+
+  const submit = () => {
+    const validation = validateLogin(form);
+    setErrors(validation);
+    if (hasErrors(validation)) return;
+
+    const result = login(form);
+    // Succès : rien à faire, le RootNavigator affiche le flux privé tout seul.
+    if (!result.ok) setFormError(result.error);
+  };
 
   return (
     <AppLayout edges={['top', 'bottom']}>
@@ -24,12 +46,36 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
       </View>
 
       <View style={{ gap: spacing.md, marginTop: spacing.lg }}>
-        <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-        <FormField label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
+        <FormField
+          label="Email"
+          value={form.email}
+          onChangeText={update('email')}
+          error={errors.email}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+        />
+        <PasswordField
+          ref={passwordRef}
+          label="Mot de passe"
+          value={form.password}
+          onChangeText={update('password')}
+          error={errors.password}
+          autoComplete="password"
+          returnKeyType="done"
+          onSubmitEditing={submit}
+        />
       </View>
 
-      {/* TEMPORAIRE : la vraie connexion (vérification du hash) arrive avec feature/auth. */}
-      <Button title="Se connecter" fullWidth onPress={signInDemo} />
+      {formError ? (
+        <AppText color="error" align="center" accessibilityLiveRegion="polite">
+          {formError}
+        </AppText>
+      ) : null}
+
+      <Button title="Se connecter" fullWidth onPress={submit} />
       <Button title="Créer un compte" variant="ghost" onPress={() => navigation.navigate('Register')} />
     </AppLayout>
   );
