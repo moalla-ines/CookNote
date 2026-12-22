@@ -1,25 +1,36 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import type { RouteProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { Clock, Heart, ShoppingCart } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '@/types';
+import type { DiscoverStackParamList } from '@/navigation/types';
 import { scaleIngredients } from '@/utils/scaleQuantity';
 import { AppText, Badge, Button, IconButton, RecipeImage } from '@/components/atoms';
 import { difficultyTone, IngredientRow, ServingsStepper, StepItem } from '@/components/molecules';
 import { ScreenHeader } from '@/components/organisms';
 import { AppLayout } from '@/components/templates';
-import { sampleRecipe as recipe } from './sampleData';
+import { sampleRecipe, sampleRecipes } from '@/screens/sampleData';
 
-export function RecipeDetailPreview() {
+// Écran partagé par les onglets Découvrir et Mes recettes : seul "route" est utilisé,
+// et ses paramètres ({ recipeId }) sont identiques dans les deux piles.
+interface RecipeDetailScreenProps {
+  route: RouteProp<DiscoverStackParamList, 'RecipeDetail'>;
+}
+
+export function RecipeDetailScreen({ route }: RecipeDetailScreenProps) {
+  const navigation = useNavigation();
   const { theme } = useTheme();
   const { spacing } = theme;
+  const recipe = sampleRecipes.find((r) => r.id === route.params.recipeId) ?? sampleRecipe;
   const [servings, setServings] = useState(recipe.servings);
-  const [favorite, setFavorite] = useState(true);
+  const [favorite, setFavorite] = useState(false);
 
   // useMemo : on ne recalcule les quantités que si le nombre de personnes change.
   const ingredients = useMemo(
     () => scaleIngredients(recipe.ingredients, recipe.servings, servings),
-    [servings],
+    [recipe, servings],
   );
 
   return (
@@ -28,7 +39,7 @@ export function RecipeDetailPreview() {
         <ScreenHeader
           title={recipe.title}
           subtitle={CATEGORY_LABELS[recipe.category]}
-          onBack={() => undefined}
+          onBack={() => navigation.goBack()}
           right={
             <IconButton
               icon={Heart}

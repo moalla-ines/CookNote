@@ -1,13 +1,13 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/theme';
-import { PreviewTabs } from '@/screens/preview/PreviewTabs';
+import { RootNavigator } from '@/navigation/RootNavigator';
 
 export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <PreviewTabs />
+        <RootNavigator />
       </ThemeProvider>
     </SafeAreaProvider>
   );
-}
+};
