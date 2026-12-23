@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AsyncStatus, Category, Difficulty, Recipe } from '@/types';
 import { CATEGORIES } from '@/types';
 import { recipeRepository } from '@/repositories/recipeRepository';
+import { findMyRecipe } from './useMyRecipesStore';
 
 // Le catalogue n'est pas persisté : il est relu depuis le repository à chaque lancement.
 interface RecipeState {
@@ -71,9 +72,10 @@ export const useRecipesStore = create<RecipeState>()((set, get) => ({
     }
   },
 
-  // Utilisé par la fiche recette (et le scan QR) : on cherche d'abord dans le catalogue chargé.
+  // Utilisé par la fiche recette (et le scan QR) : recettes personnelles, puis catalogue
+  // déjà chargé, et sinon le repository (qui lève RecipeNotFoundError si l'id est inconnu).
   fetchRecipe: async (id) => {
-    const cached = get().recipes.find((r) => r.id === id);
+    const cached = findMyRecipe(id) ?? get().recipes.find((r) => r.id === id);
     return cached ?? recipeRepository.getById(id);
   },
 }));

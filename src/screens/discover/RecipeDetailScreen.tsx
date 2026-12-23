@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Alert, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
-import { Check, Clock, Heart, SearchX, ShoppingCart } from 'lucide-react-native';
+import { Check, Clock, Heart, Pencil, SearchX, ShoppingCart, Trash } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import type { DiscoverStackParamList } from '@/navigation/types';
@@ -10,6 +10,7 @@ import { RecipeNotFoundError } from '@/repositories/errors';
 import { useRecipesStore } from '@/store/useRecipesStore';
 import { useFavoritesStore, useIsFavorite } from '@/store/useFavoritesStore';
 import { useShoppingStore } from '@/store/useShoppingStore';
+import { isPersonalRecipeId, useMyRecipes, useMyRecipesStore } from '@/store/useMyRecipesStore';
 import { scaleIngredients } from '@/utils/scaleQuantity';
 import { AppText, Badge, Button, IconButton, RecipeImage } from '@/components/atoms';
 import { difficultyTone, EmptyState, ErrorState, IngredientRow, ServingsStepper, StepItem } from '@/components/molecules';
@@ -56,6 +57,10 @@ export function RecipeDetailScreen({ route }: RecipeDetailScreenProps) {
 
   useEffect(() => load(), [load]);
 
+  // Recette personnelle : lue directement dans le store, la fiche se met donc à jour
+  // toute seule après une modification.
+  const personal = useMyRecipes().find((r) => r.id === recipeId);
+
   const back = <ScreenHeader title="Recette" onBack={() => navigation.goBack()} />;
 
   if (state.status === 'loading') {
@@ -85,7 +90,47 @@ export function RecipeDetailScreen({ route }: RecipeDetailScreenProps) {
       </AppLayout>
     );
   }
-  return <RecipeDetailContent recipe={state.recipe} onBack={() => navigation.goBack()} />;
+  const recipe = personal ?? state.recipe;
+  // key : si le nombre de personnes est modifié, le sélecteur repart de la nouvelle valeur.
+  return <RecipeDetailContent key={`${recipe.id}-${recipe.servings}`} recipe={recipe} onBack={() => navigation.goBack()} />;
+}
+
+// Modifier / supprimer : seulement pour les recettes créées par l'utilisateur.
+function PersonalRecipeActions({ recipe, onDeleted }: { recipe: Recipe; onDeleted: () => void }) {
+  const navigation = useNavigation();
+  const { theme } = useTheme();
+  const deleteRecipe = useMyRecipesStore((s) => s.deleteRecipe);
+
+  // Le formulaire est dans la pile de l'onglet Mes recettes : navigation imbriquée depuis la racine.
+  const edit = () =>
+    navigation.navigate('Main', {
+      screen: 'MyRecipesTab',
+      params: { screen: 'RecipeForm', params: { recipeId: recipe.id } },
+    });
+
+  const confirmDelete = () =>
+    Alert.alert('Supprimer la recette ?', `« ${recipe.title} » sera définitivement supprimée.`, [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Supprimer',
+        style: 'destructive',
+        onPress: () => {
+          deleteRecipe(recipe.id);
+          onDeleted();
+        },
+      },
+    ]);
+
+  return (
+    <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+      <View style={{ flex: 1 }}>
+        <Button title="Modifier" icon={Pencil} variant="secondary" fullWidth onPress={edit} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Button title="Supprimer" icon={Trash} variant="outline" fullWidth onPress={confirmDelete} />
+      </View>
+    </View>
+  );
 }
 
 function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () => void }) {
@@ -146,8 +191,8 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
         <AppText variant="subtitle" style={{ marginBottom: spacing.xs }}>
           Ingrédients (pour {servings} pers.)
         </AppText>
-        {ingredients.map((ing) => (
-          <IngredientRow key={ing.name} ingredient={ing} />
+        {ingredients.map((ing, index) => (
+          <IngredientRow key={`${index}-${ing.name}`} ingredient={ing} />
         ))}
       </View>
 
@@ -166,10 +211,12 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
         ) : null}
       </View>
 
+      {isPersonalRecipeId(recipe.id) ? <PersonalRecipeActions recipe={recipe} onDeleted={onBack} /> : null}
+
       <View style={{ gap: spacing.sm }}>
         <AppText variant="subtitle">Étapes de préparation</AppText>
         {recipe.steps.map((step, index) => (
-          <StepItem key={step} index={index + 1} text={step} />
+          <StepItem key={`${index}-${step}`} index={index + 1} text={step} />
         ))}
       </View>
     </AppLayout>
