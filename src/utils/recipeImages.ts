@@ -1,10 +1,34 @@
 import type { ImageSourcePropType } from 'react-native';
+import type { Category } from '@/types';
 
 // Images du catalogue : le JSON contient un nom de fichier, ce tableau fait le lien
-// avec l'image embarquée. require() doit recevoir un chemin écrit en dur (Metro le résout au build).
-// Ajoutez une ligne par image placée dans assets/images/recipes/, par exemple :
-// 'pates-thon.jpg': require('../../assets/images/recipes/pates-thon.jpg'),
-const catalogImages: Record<string, ImageSourcePropType> = {};
+// avec l'image embarquée dans l'app. require() doit recevoir un chemin écrit en dur :
+// Metro l'inclut dans l'application au moment du build (aucun appel réseau).
+// Les recettes absentes de ce tableau affichent l'image de remplacement.
+const catalogImages: Record<string, ImageSourcePropType> = {
+  'chakchouka.jpg': require('../../assets/images/recipes/chakchouka.jpg'),
+  'crepes.jpg': require('../../assets/images/recipes/crepes.jpg'),
+  'croque-monsieur.jpg': require('../../assets/images/recipes/croque-monsieur.jpg'),
+  'gratin.jpg': require('../../assets/images/recipes/gratin.jpg'),
+  'mousse-chocolat.jpg': require('../../assets/images/recipes/mousse-chocolat.jpg'),
+  'omelette.jpg': require('../../assets/images/recipes/omelette.jpg'),
+  'pancakes.jpg': require('../../assets/images/recipes/pancakes.jpg'),
+  'pates-thon.jpg': require('../../assets/images/recipes/pates-thon.jpg'),
+  'riz-saute.jpg': require('../../assets/images/recipes/riz-saute.jpg'),
+  'salade-lentilles.jpg': require('../../assets/images/recipes/salade-lentilles.jpg'),
+  'salade-tunisienne.jpg': require('../../assets/images/recipes/salade-tunisienne.jpg'),
+  'soupe-legumes.jpg': require('../../assets/images/recipes/soupe-legumes.jpg'),
+};
+
+// Photo de couverture de chaque tuile de catégorie (Découvrir).
+// Record<Category, ...> : TypeScript signale l'oubli si on ajoute une catégorie.
+export const CATEGORY_COVERS: Record<Category, string> = {
+  entree: 'salade-tunisienne.jpg',
+  plat: 'pates-thon.jpg',
+  dessert: 'mousse-chocolat.jpg',
+  'petit-dejeuner': 'pancakes.jpg',
+  snack: 'croque-monsieur.jpg',
+};
 
 // Renvoie l'image d'une recette, ou null pour afficher l'image de remplacement.
 // Les recettes personnelles et le carnet stockent un chemin de fichier (file://...).

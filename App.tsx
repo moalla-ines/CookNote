@@ -1,12 +1,14 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 import { ThemeProvider } from '@/theme';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { usePreferencesStore } from '@/store/usePreferencesStore';
 
 export default function App() {
   // Le thème choisi est sauvegardé dans MMKV et relu au démarrage.
-  const themeMode = usePreferencesStore((state) => state.themeMode);
-  const setThemeMode = usePreferencesStore((state) => state.setThemeMode);
+  const { themeMode, setThemeMode } = usePreferencesStore(
+    useShallow((s) => ({ themeMode: s.themeMode, setThemeMode: s.setThemeMode })),
+  );
 
   return (
     <SafeAreaProvider>

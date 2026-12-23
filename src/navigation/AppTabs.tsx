@@ -4,18 +4,18 @@ import { useTheme } from '@/theme';
 import { Icon } from '@/components/atoms';
 import { ShoppingListScreen } from '@/screens/shopping/ShoppingListScreen';
 import { DiscoverNavigator, JournalNavigator, MyRecipesNavigator } from './stacks';
-import type { MainTabParamList } from './types';
+import type { AppTabParamList } from './types';
 
-const Tab = createBottomTabNavigator<MainTabParamList>();
+const Tab = createBottomTabNavigator<AppTabParamList>();
 
-const TAB_ICONS: Record<keyof MainTabParamList, LucideIcon> = {
+const TAB_ICONS: Record<keyof AppTabParamList, LucideIcon> = {
   DiscoverTab: Compass,
   MyRecipesTab: NotebookPen,
   ShoppingTab: ShoppingCart,
   JournalTab: BookOpen,
 };
 
-export function MainTabs() {
+export function AppTabs() {
   const { theme } = useTheme();
   const { colors } = theme;
 

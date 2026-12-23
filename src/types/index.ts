@@ -1,5 +1,5 @@
 export * from './recipe';
-export * from './users';
+export * from './user';
 export * from './shopping';
 export * from './journal';
 export * from './status';
