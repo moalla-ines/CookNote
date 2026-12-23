@@ -30,7 +30,7 @@ function toMessage(error: unknown): string {
 // en retard ne doit pas écraser les résultats de la recherche la plus récente.
 let latestSearchId = 0;
 
-export const useRecipeStore = create<RecipeState>()((set, get) => ({
+export const useRecipesStore = create<RecipeState>()((set, get) => ({
   recipes: [],
   status: 'idle',
   error: null,

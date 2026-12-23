@@ -7,7 +7,8 @@ import {
   type Recipe,
 } from '@/types';
 
-// Un JSON lu est "unknown" : on ne lui fait confiance qu'après vérification.
+// Les données lues depuis un JSON sont de type "unknown" : on ne leur fait pas confiance
+// tant qu'une garde de type n'a pas vérifié leur forme.
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

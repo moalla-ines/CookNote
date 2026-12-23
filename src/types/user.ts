@@ -7,7 +7,7 @@ export interface User {
   createdAt: string; // date ISO
 }
 
-// Ce que les écrans peuvent voir : jamais le hash ni le sel.
+// Ce qu'on peut exposer aux écrans : jamais le hash ni le sel.
 export type PublicUser = Omit<User, 'passwordHash' | 'salt'>;
 
 export interface RegisterInput {

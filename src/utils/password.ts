@@ -30,7 +30,3 @@ export function constantTimeEqual(a: string, b: string): boolean {
   }
   return difference === 0;
 }
-
-export function generateId(): string {
-  return QuickCrypto.randomUUID();
-}

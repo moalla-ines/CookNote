@@ -7,14 +7,14 @@ describe('useFavoritesStore', () => {
     useFavoritesStore.setState({ byUser: {} });
   });
 
-  it("sépare les favoris de chaque utilisateur", () => {
+  it("sépare les favoris de chaque utilisateur", async () => {
     const auth = useAuthStore.getState();
-    auth.register({ name: 'Ines', email: 'ines@mail.com', password: 'motdepasse' });
+    await auth.register({ name: 'Ines', email: 'ines@mail.com', password: 'motdepasse' });
     const ines = useAuthStore.getState().currentUserId;
     useFavoritesStore.getState().toggleFavorite('r-001');
 
     useAuthStore.getState().logout();
-    useAuthStore.getState().register({ name: 'Sami', email: 'sami@mail.com', password: 'motdepasse' });
+    await useAuthStore.getState().register({ name: 'Sami', email: 'sami@mail.com', password: 'motdepasse' });
     const sami = useAuthStore.getState().currentUserId;
     useFavoritesStore.getState().toggleFavorite('r-005');
 
@@ -23,8 +23,8 @@ describe('useFavoritesStore', () => {
     expect(byUser[sami ?? '']).toEqual(['r-005']);
   });
 
-  it('retire un favori quand on touche le cœur une deuxième fois', () => {
-    useAuthStore.getState().register({ name: 'Ines', email: 'ines@mail.com', password: 'motdepasse' });
+  it('retire un favori quand on touche le cœur une deuxième fois', async () => {
+    await useAuthStore.getState().register({ name: 'Ines', email: 'ines@mail.com', password: 'motdepasse' });
     const userId = useAuthStore.getState().currentUserId ?? '';
     useFavoritesStore.getState().toggleFavorite('r-001');
     useFavoritesStore.getState().toggleFavorite('r-001');

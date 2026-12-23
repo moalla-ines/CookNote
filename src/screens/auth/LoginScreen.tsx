@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, type TextInputInstance } from 'react-native';
 import { ChefHat } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import type { LoginInput } from '@/types';
+import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { AuthStackScreenProps } from '@/navigation/types';
 import { hasErrors, validateLogin, type FormErrors } from '@/utils/validators';
@@ -13,18 +14,23 @@ import { AppLayout } from '@/components/templates';
 export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   const { theme } = useTheme();
   const { spacing } = theme;
-  const login = useAuthStore((state) => state.login);
+  // useShallow : on lit plusieurs valeurs du store en un seul abonnement.
+  const { login, status, error, clearError } = useAuthStore(
+    useShallow((s) => ({ login: s.login, status: s.status, error: s.error, clearError: s.clearError })),
+  );
   const passwordRef = useRef<TextInputInstance>(null);
 
   const [form, setForm] = useState<LoginInput>({ email: '', password: '' });
   const [errors, setErrors] = useState<FormErrors<LoginInput>>({});
-  const [formError, setFormError] = useState<string | null>(null);
+
+  // En arrivant sur l'écran, on efface l'erreur éventuelle de l'autre formulaire.
+  useEffect(() => clearError(), [clearError]);
 
   // Modifier un champ efface son erreur.
   const update = (field: keyof LoginInput) => (value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError(null);
+    if (error) clearError();
   };
 
   const submit = () => {
@@ -32,9 +38,9 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
     setErrors(validation);
     if (hasErrors(validation)) return;
 
-    const result = login(form);
     // Succès : rien à faire, le RootNavigator affiche le flux privé tout seul.
-    if (!result.ok) setFormError(result.error);
+    // Échec : le store passe en status 'error' et l'écran affiche son message.
+    void login(form);
   };
 
   return (
@@ -69,13 +75,13 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         />
       </View>
 
-      {formError ? (
+      {status === 'error' && error ? (
         <AppText color="error" align="center" accessibilityLiveRegion="polite">
-          {formError}
+          {error}
         </AppText>
       ) : null}
 
-      <Button title="Se connecter" fullWidth onPress={submit} />
+      <Button title="Se connecter" fullWidth loading={status === 'loading'} onPress={submit} />
       <Button title="Créer un compte" variant="ghost" onPress={() => navigation.navigate('Register')} />
     </AppLayout>
   );

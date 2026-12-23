@@ -4,9 +4,10 @@ import { SearchX, User } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import { CATEGORIES, CATEGORY_LABELS, DIFFICULTIES, DIFFICULTY_LABELS, type Difficulty } from '@/types';
 import type { DiscoverStackScreenProps } from '@/navigation/types';
+import { useShallow } from 'zustand/react/shallow';
 import { useDebounce } from '@/hooks/useDebounce';
 import { CATEGORY_COVERS } from '@/utils/recipeImages';
-import { applyFilters, countByCategory, useRecipeStore, type RecipeFilters } from '@/store/useRecipeStore';
+import { applyFilters, countByCategory, useRecipesStore, type RecipeFilters } from '@/store/useRecipesStore';
 import { useFavoriteIds, useFavoritesStore } from '@/store/useFavoritesStore';
 import { AppText, Button, IconButton } from '@/components/atoms';
 import { EmptyState, ErrorState, FilterChip, RecipeCard, RecipeCardSkeleton, SearchBar } from '@/components/molecules';
@@ -20,19 +21,24 @@ export function DiscoverScreen({ navigation }: DiscoverStackScreenProps<'Discove
   const { theme } = useTheme();
   const { spacing } = theme;
 
-  // Lecture du store : chaque sélecteur ne renvoie qu'une valeur, l'écran ne se
-  // re-rend que si cette valeur change.
-  const recipes = useRecipeStore((s) => s.recipes);
-  const status = useRecipeStore((s) => s.status);
-  const error = useRecipeStore((s) => s.error);
-  const dailyRecipe = useRecipeStore((s) => s.dailyRecipe);
-  const dailyStatus = useRecipeStore((s) => s.dailyStatus);
-  const searchResults = useRecipeStore((s) => s.searchResults);
-  const searchStatus = useRecipeStore((s) => s.searchStatus);
-  const searchError = useRecipeStore((s) => s.searchError);
-  const loadRecipes = useRecipeStore((s) => s.loadRecipes);
-  const drawDailyRecipe = useRecipeStore((s) => s.drawDailyRecipe);
-  const search = useRecipeStore((s) => s.search);
+  // useShallow : on lit plusieurs valeurs du store en un seul abonnement ;
+  // l'écran ne se re-rend que si l'une d'elles change vraiment.
+  const { recipes, status, error, dailyRecipe, dailyStatus, searchResults, searchStatus, searchError } =
+    useRecipesStore(
+      useShallow((s) => ({
+        recipes: s.recipes,
+        status: s.status,
+        error: s.error,
+        dailyRecipe: s.dailyRecipe,
+        dailyStatus: s.dailyStatus,
+        searchResults: s.searchResults,
+        searchStatus: s.searchStatus,
+        searchError: s.searchError,
+      })),
+    );
+  const { loadRecipes, drawDailyRecipe, search } = useRecipesStore(
+    useShallow((s) => ({ loadRecipes: s.loadRecipes, drawDailyRecipe: s.drawDailyRecipe, search: s.search })),
+  );
 
   const favoriteIds = useFavoriteIds();
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);

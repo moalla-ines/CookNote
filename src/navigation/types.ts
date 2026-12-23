@@ -27,7 +27,7 @@ export type JournalStackParamList = {
   JournalEntryForm: { recipeId?: string } | undefined;
 };
 
-export type MainTabParamList = {
+export type AppTabParamList = {
   DiscoverTab: NavigatorScreenParams<DiscoverStackParamList>;
   MyRecipesTab: NavigatorScreenParams<MyRecipesStackParamList>;
   ShoppingTab: undefined;
@@ -37,7 +37,7 @@ export type MainTabParamList = {
 // ---------- Racine : flux public OU flux privé ----------
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
-  Main: NavigatorScreenParams<MainTabParamList>;
+  Main: NavigatorScreenParams<AppTabParamList>;
   Profile: undefined;
   Scan: undefined;
 };
@@ -50,24 +50,24 @@ export type AuthStackScreenProps<T extends keyof AuthStackParamList> = Composite
   RootStackScreenProps<keyof RootStackParamList>
 >;
 
-export type MainTabScreenProps<T extends keyof MainTabParamList> = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, T>,
+export type AppTabScreenProps<T extends keyof AppTabParamList> = CompositeScreenProps<
+  BottomTabScreenProps<AppTabParamList, T>,
   RootStackScreenProps<keyof RootStackParamList>
 >;
 
 export type DiscoverStackScreenProps<T extends keyof DiscoverStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<DiscoverStackParamList, T>,
-  MainTabScreenProps<keyof MainTabParamList>
+  AppTabScreenProps<keyof AppTabParamList>
 >;
 
 export type MyRecipesStackScreenProps<T extends keyof MyRecipesStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<MyRecipesStackParamList, T>,
-  MainTabScreenProps<keyof MainTabParamList>
+  AppTabScreenProps<keyof AppTabParamList>
 >;
 
 export type JournalStackScreenProps<T extends keyof JournalStackParamList> = CompositeScreenProps<
   NativeStackScreenProps<JournalStackParamList, T>,
-  MainTabScreenProps<keyof MainTabParamList>
+  AppTabScreenProps<keyof AppTabParamList>
 >;
 
 // useNavigation() sans paramètre connaît toute la racine (navigation depuis un composant).

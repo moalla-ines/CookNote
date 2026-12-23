@@ -1,5 +1,6 @@
 import { StyleSheet, Switch, View } from 'react-native';
 import { LogOut, Moon, Sun } from 'lucide-react-native';
+import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
 import { useAuthStore, useCurrentUser } from '@/store/useAuthStore';
 import { useFavoritesCount } from '@/store/useFavoritesStore';
@@ -17,8 +18,9 @@ export function ProfileScreen({ navigation }: RootStackScreenProps<'Profile'>) {
   const user = useCurrentUser();
   const logout = useAuthStore((s) => s.logout);
   const favoritesCount = useFavoritesCount();
-  const simulateErrors = usePreferencesStore((s) => s.simulateErrors);
-  const setSimulateErrors = usePreferencesStore((s) => s.setSimulateErrors);
+  const { simulateErrors, setSimulateErrors } = usePreferencesStore(
+    useShallow((s) => ({ simulateErrors: s.simulateErrors, setSimulateErrors: s.setSimulateErrors })),
+  );
 
   return (
     <AppLayout edges={['top', 'bottom']} header={<ScreenHeader title="Profil" onBack={() => navigation.goBack()} />}>

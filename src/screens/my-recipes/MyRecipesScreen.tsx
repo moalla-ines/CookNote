@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { FlatList } from 'react-native';
 import { HeartOff, Plus } from 'lucide-react-native';
+import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
 import type { MyRecipesStackScreenProps } from '@/navigation/types';
-import { useRecipeStore } from '@/store/useRecipeStore';
+import { useRecipesStore } from '@/store/useRecipesStore';
 import { useFavoriteRecipes, useFavoritesStore } from '@/store/useFavoritesStore';
 import { AppText, IconButton } from '@/components/atoms';
 import { EmptyState, RecipeCard } from '@/components/molecules';
@@ -14,8 +15,9 @@ export function MyRecipesScreen({ navigation }: MyRecipesStackScreenProps<'MyRec
   const { theme } = useTheme();
   const favorites = useFavoriteRecipes();
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const status = useRecipeStore((s) => s.status);
-  const loadRecipes = useRecipeStore((s) => s.loadRecipes);
+  const { status, loadRecipes } = useRecipesStore(
+    useShallow((s) => ({ status: s.status, loadRecipes: s.loadRecipes })),
+  );
   const createRecipe = () => navigation.navigate('RecipeForm');
 
   // Les favoris ne stockent que des identifiants : il faut le catalogue pour les afficher.

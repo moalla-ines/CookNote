@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
-import { Clock, Heart, SearchX, ShoppingCart } from 'lucide-react-native';
+import { Check, Clock, Heart, SearchX, ShoppingCart } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import type { DiscoverStackParamList } from '@/navigation/types';
 import { RecipeNotFoundError } from '@/repositories/errors';
-import { useRecipeStore } from '@/store/useRecipeStore';
+import { useRecipesStore } from '@/store/useRecipesStore';
 import { useFavoritesStore, useIsFavorite } from '@/store/useFavoritesStore';
+import { useShoppingStore } from '@/store/useShoppingStore';
 import { scaleIngredients } from '@/utils/scaleQuantity';
 import { AppText, Badge, Button, IconButton, RecipeImage } from '@/components/atoms';
 import { difficultyTone, EmptyState, ErrorState, IngredientRow, ServingsStepper, StepItem } from '@/components/molecules';
@@ -31,7 +32,7 @@ export function RecipeDetailScreen({ route }: RecipeDetailScreenProps) {
   const { recipeId } = route.params;
   const navigation = useNavigation();
   const { theme } = useTheme();
-  const fetchRecipe = useRecipeStore((s) => s.fetchRecipe);
+  const fetchRecipe = useRecipesStore((s) => s.fetchRecipe);
   const [state, setState] = useState<LoadState>({ status: 'loading' });
 
   const load = useCallback(() => {
@@ -92,7 +93,15 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
   const { spacing } = theme;
   const isFavorite = useIsFavorite(recipe.id);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
+  const addToShoppingList = useShoppingStore((s) => s.addRecipe);
   const [servings, setServings] = useState(recipe.servings);
+  // Nombre de personnes au moment de l'ajout : affiche la confirmation sous le bouton.
+  const [addedFor, setAddedFor] = useState<number | null>(null);
+
+  const addIngredients = () => {
+    addToShoppingList(recipe, servings);
+    setAddedFor(servings);
+  };
 
   // useMemo : on ne recalcule les quantités que si le nombre de personnes change.
   const ingredients = useMemo(
@@ -142,8 +151,20 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
         ))}
       </View>
 
-      {/* Branché sur la liste de courses à l'étape suivante. */}
-      <Button title="Ajouter à ma liste de courses" icon={ShoppingCart} fullWidth />
+      <View style={{ gap: spacing.sm }}>
+        <Button
+          title={addedFor === servings ? 'Ajoutée à ma liste de courses' : 'Ajouter à ma liste de courses'}
+          icon={addedFor === servings ? Check : ShoppingCart}
+          variant={addedFor === servings ? 'secondary' : 'primary'}
+          fullWidth
+          onPress={addIngredients}
+        />
+        {addedFor !== null ? (
+          <AppText variant="caption" color="textMuted" align="center" accessibilityLiveRegion="polite">
+            Ingrédients pour {addedFor} pers. ajoutés. Un nouvel ajout remplace les quantités.
+          </AppText>
+        ) : null}
+      </View>
 
       <View style={{ gap: spacing.sm }}>
         <AppText variant="subtitle">Étapes de préparation</AppText>

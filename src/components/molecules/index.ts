@@ -12,4 +12,5 @@ export * from './RecipeCard';
 export * from './RecipeCardSkeleton';
 export * from './SearchBar';
 export * from './ServingsStepper';
+export * from './ShoppingItemRow';
 export * from './StepItem';

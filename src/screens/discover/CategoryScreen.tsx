@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
 import { CATEGORY_LABELS } from '@/types';
 import type { DiscoverStackScreenProps } from '@/navigation/types';
-import { selectRecipesByCategory, useRecipeStore } from '@/store/useRecipeStore';
+import { selectRecipesByCategory, useRecipesStore } from '@/store/useRecipesStore';
 import { useFavoriteIds, useFavoritesStore } from '@/store/useFavoritesStore';
 import { EmptyState, ErrorState, RecipeCard, RecipeCardSkeleton } from '@/components/molecules';
 import { ScreenHeader } from '@/components/organisms';
@@ -17,10 +17,10 @@ export function CategoryScreen({ navigation, route }: DiscoverStackScreenProps<'
 
   // useShallow : filter() renvoie un nouveau tableau à chaque appel ;
   // sans lui, l'écran se re-rendrait en boucle.
-  const recipes = useRecipeStore(useShallow(selectRecipesByCategory(category)));
-  const status = useRecipeStore((s) => s.status);
-  const error = useRecipeStore((s) => s.error);
-  const loadRecipes = useRecipeStore((s) => s.loadRecipes);
+  const recipes = useRecipesStore(useShallow(selectRecipesByCategory(category)));
+  const { status, error, loadRecipes } = useRecipesStore(
+    useShallow((s) => ({ status: s.status, error: s.error, loadRecipes: s.loadRecipes })),
+  );
   const favoriteIds = useFavoriteIds();
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
 

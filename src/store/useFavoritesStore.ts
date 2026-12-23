@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 import type { Recipe } from '@/types';
 import { useAuthStore } from './useAuthStore';
-import { useRecipeStore } from './useRecipeStore';
+import { useRecipesStore } from './useRecipesStore';
 import { zustandStorage } from './storage';
 
 // Favoris séparés par utilisateur : { [userId]: [recipeId, ...] }.
@@ -56,7 +56,7 @@ export function useIsFavorite(recipeId: string): boolean {
 // que si les recettes qu'il contient changent vraiment.
 export function useFavoriteRecipes(): Recipe[] {
   const ids = useFavoriteIds();
-  return useRecipeStore(useShallow((state) => state.recipes.filter((r) => ids.includes(r.id))));
+  return useRecipesStore(useShallow((state) => state.recipes.filter((r) => ids.includes(r.id))));
 }
 
 // Valeur dérivée : nombre de favoris de l'utilisateur connecté.
