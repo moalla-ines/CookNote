@@ -1,36 +1,3 @@
-// MMKV et quick-crypto sont des modules natifs : on les remplace par des versions JavaScript.
-jest.mock('react-native-mmkv', () => {
-  const data = new Map<string, string>();
-  return {
-    createMMKV: () => ({
-      getString: (key: string) => data.get(key),
-      set: (key: string, value: string) => data.set(key, value),
-      remove: (key: string) => data.delete(key),
-    }),
-  };
-});
-
-// Fonctions de Node.js utilisées à la place de quick-crypto (mêmes signatures).
-interface NodeCrypto {
-  randomBytes: (size: number) => { toString: (encoding: string) => string };
-  pbkdf2Sync: (password: string, salt: string, iterations: number, keylen: number, digest: string) => {
-    toString: (encoding: string) => string;
-  };
-  randomUUID: () => string;
-}
-
-jest.mock('react-native-quick-crypto', () => {
-  const nodeCrypto = jest.requireActual<NodeCrypto>('crypto');
-  return {
-    __esModule: true,
-    default: {
-      randomBytes: nodeCrypto.randomBytes,
-      pbkdf2Sync: nodeCrypto.pbkdf2Sync,
-      randomUUID: nodeCrypto.randomUUID,
-    },
-  };
-});
-
 import { selectIsSignedIn, useAuthStore } from '@/store/useAuthStore';
 
 const ines = { name: 'Ines', email: 'Ines@Mail.com', password: 'motdepasse' };
