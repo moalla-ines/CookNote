@@ -1,4 +1,5 @@
 import { NavigationContainer } from '@react-navigation/native';
+import BootSplash from 'react-native-bootsplash';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,15 +21,18 @@ export function RootNavigator() {
   );
   const navigationTheme = useMemo(() => toNavigationTheme(theme), [theme]);
 
-  // Tant que la session n'est pas relue depuis MMKV, on n'affiche rien :
-  // sinon l'écran de connexion clignoterait avant l'écran d'accueil.
-  // (Le splash bootsplash restera affiché pendant ce temps, semaine 3.)
+  // Tant que la session n'est pas relue depuis MMKV, on n'affiche rien et le splash
+  // natif reste visible : l'écran de connexion ne clignote pas avant l'écran d'accueil.
   if (!hasHydrated) {
     return null;
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer
+      theme={navigationTheme}
+      // onReady : la navigation et le premier écran sont affichés, on cache le splash en fondu.
+      onReady={() => void BootSplash.hide({ fade: true })}
+    >
       <Root.Navigator screenOptions={{ headerShown: false }}>
         {isSignedIn ? (
           // Flux privé : les écrans publics n'existent plus, le bouton Retour

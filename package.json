@@ -18,6 +18,7 @@
     "lucide-react-native": "^1.95.0",
     "react": "19.3.0",
     "react-native": "0.89.1",
+    "react-native-bootsplash": "^7.4.1",
     "react-native-mmkv": "^4.3.2",
     "react-native-nitro-modules": "^0.37.2",
     "react-native-quick-base64": "^3.0.3",
