@@ -7,10 +7,9 @@ import { useTheme } from '@/theme';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import type { DiscoverStackParamList } from '@/navigation/types';
 import { RecipeNotFoundError } from '@/repositories/errors';
-import { useRecipesStore } from '@/store/useRecipesStore';
+import { useRecipesStore, isPersonalRecipeId, useMyRecipes } from '@/store/useRecipesStore';
 import { useFavoritesStore, useIsFavorite } from '@/store/useFavoritesStore';
 import { useShoppingStore } from '@/store/useShoppingStore';
-import { isPersonalRecipeId, useMyRecipes, useMyRecipesStore } from '@/store/useMyRecipesStore';
 import { scaleIngredients } from '@/utils/scaleQuantity';
 import { AppText, Badge, Button, IconButton, RecipeImage } from '@/components/atoms';
 import { difficultyTone, EmptyState, ErrorState, IngredientRow, ServingsStepper, StepItem } from '@/components/molecules';
@@ -99,7 +98,7 @@ export function RecipeDetailScreen({ route }: RecipeDetailScreenProps) {
 function PersonalRecipeActions({ recipe, onDeleted }: { recipe: Recipe; onDeleted: () => void }) {
   const navigation = useNavigation();
   const { theme } = useTheme();
-  const deleteRecipe = useMyRecipesStore((s) => s.deleteRecipe);
+  const deleteRecipe = useRecipesStore((s) => s.deleteRecipe);
 
   // Le formulaire est dans la pile de l'onglet Mes recettes : navigation imbriquée depuis la racine.
   const edit = () =>

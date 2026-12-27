@@ -45,7 +45,7 @@ export function DiscoverScreen({ navigation }: DiscoverStackScreenProps<'Discove
 
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<RecipeFilters>(NO_FILTERS);
-  const debouncedQuery = useDebounce(query.trim(), 350);
+  const debouncedQuery = useDebounce(query.trim(), 400);
 
   // Premier affichage : on charge le catalogue et la recette du jour.
   useEffect(() => {

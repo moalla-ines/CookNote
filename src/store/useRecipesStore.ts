@@ -1,10 +1,15 @@
 import { create } from 'zustand';
-import type { AsyncStatus, Category, Difficulty, Recipe } from '@/types';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import type { AsyncStatus, Category, Difficulty, Recipe, RecipeDraft } from '@/types';
 import { CATEGORIES } from '@/types';
 import { recipeRepository } from '@/repositories/recipeRepository';
-import { findMyRecipe } from './useMyRecipesStore';
+import { generateId } from '@/utils/id';
+import { useAuthStore } from './useAuthStore';
+import { zustandStorage } from './storage';
 
-// Le catalogue n'est pas persisté : il est relu depuis le repository à chaque lancement.
+// Deux sources de recettes dans un même store :
+// - le catalogue, relu depuis le repository à chaque lancement (jamais persisté) ;
+// - les recettes personnelles, persistées dans MMKV et séparées par compte : { [userId]: Recipe[] }.
 interface RecipeState {
   recipes: Recipe[];
   status: AsyncStatus;
@@ -17,11 +22,27 @@ interface RecipeState {
   searchStatus: AsyncStatus;
   searchError: string | null;
 
+  myRecipesByUser: Record<string, Recipe[]>;
+}
+
+interface RecipeActions {
   loadRecipes: () => Promise<void>;
   drawDailyRecipe: () => Promise<void>;
   search: (query: string) => Promise<void>;
   fetchRecipe: (id: string) => Promise<Recipe>;
+
+  // CRUD des recettes personnelles. addRecipe renvoie l'id créé, ou null si personne n'est connecté.
+  addRecipe: (draft: RecipeDraft) => string | null;
+  updateRecipe: (id: string, draft: RecipeDraft) => void;
+  deleteRecipe: (id: string) => void;
 }
+
+type RecipeStore = RecipeState & RecipeActions;
+
+const EMPTY: Recipe[] = [];
+
+// Préfixe "u-" : on distingue d'un coup d'œil une recette personnelle d'une recette du catalogue (r-001).
+export const isPersonalRecipeId = (id: string): boolean => id.startsWith('u-');
 
 function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Une erreur inattendue est survenue.';
@@ -31,54 +52,108 @@ function toMessage(error: unknown): string {
 // en retard ne doit pas écraser les résultats de la recherche la plus récente.
 let latestSearchId = 0;
 
-export const useRecipesStore = create<RecipeState>()((set, get) => ({
-  recipes: [],
-  status: 'idle',
-  error: null,
-  dailyRecipe: null,
-  dailyStatus: 'idle',
-  searchResults: [],
-  searchStatus: 'idle',
-  searchError: null,
+export const useRecipesStore = create<RecipeStore>()(
+  persist(
+    (set, get) => {
+      // Applique une modification à la liste de recettes personnelles de l'utilisateur connecté.
+      const updateMyRecipes = (update: (recipes: Recipe[]) => Recipe[]): boolean => {
+        const userId = useAuthStore.getState().currentUserId;
+        if (!userId) return false;
+        set((state) => ({
+          myRecipesByUser: { ...state.myRecipesByUser, [userId]: update(state.myRecipesByUser[userId] ?? EMPTY) },
+        }));
+        return true;
+      };
 
-  loadRecipes: async () => {
-    set({ status: 'loading', error: null });
-    try {
-      const recipes = await recipeRepository.getAll();
-      set({ recipes, status: 'success' });
-    } catch (error) {
-      set({ status: 'error', error: toMessage(error) });
-    }
-  },
+      return {
+        recipes: [],
+        status: 'idle',
+        error: null,
+        dailyRecipe: null,
+        dailyStatus: 'idle',
+        searchResults: [],
+        searchStatus: 'idle',
+        searchError: null,
+        myRecipesByUser: {},
 
-  drawDailyRecipe: async () => {
-    set({ dailyStatus: 'loading' });
-    try {
-      const recipe = await recipeRepository.getRandom(get().dailyRecipe?.id);
-      set({ dailyRecipe: recipe, dailyStatus: 'success' });
-    } catch {
-      set({ dailyStatus: 'error' });
-    }
-  },
+        loadRecipes: async () => {
+          set({ status: 'loading', error: null });
+          try {
+            const recipes = await recipeRepository.getAll();
+            set({ recipes, status: 'success' });
+          } catch (error) {
+            set({ status: 'error', error: toMessage(error) });
+          }
+        },
 
-  search: async (query) => {
-    const searchId = ++latestSearchId;
-    set({ searchStatus: 'loading', searchError: null });
-    try {
-      const results = await recipeRepository.search(query);
-      if (searchId === latestSearchId) set({ searchResults: results, searchStatus: 'success' });
-    } catch (error) {
-      if (searchId === latestSearchId) set({ searchStatus: 'error', searchError: toMessage(error) });
-    }
-  },
+        drawDailyRecipe: async () => {
+          set({ dailyStatus: 'loading' });
+          try {
+            const recipe = await recipeRepository.getRandom(get().dailyRecipe?.id);
+            set({ dailyRecipe: recipe, dailyStatus: 'success' });
+          } catch {
+            set({ dailyStatus: 'error' });
+          }
+        },
 
-  // Utilisé par la fiche recette (et le scan QR) : recettes personnelles, puis catalogue
-  // déjà chargé, et sinon le repository (qui lève RecipeNotFoundError si l'id est inconnu).
-  fetchRecipe: async (id) => {
-    const cached = findMyRecipe(id) ?? get().recipes.find((r) => r.id === id);
-    return cached ?? recipeRepository.getById(id);
-  },
-}));
+        search: async (query) => {
+          const searchId = ++latestSearchId;
+          set({ searchStatus: 'loading', searchError: null });
+          try {
+            const results = await recipeRepository.search(query);
+            if (searchId === latestSearchId) set({ searchResults: results, searchStatus: 'success' });
+          } catch (error) {
+            if (searchId === latestSearchId) set({ searchStatus: 'error', searchError: toMessage(error) });
+          }
+        },
+
+        // Utilisé par la fiche recette (et le scan QR) : recettes personnelles, puis catalogue
+        // déjà chargé, et sinon le repository (qui lève RecipeNotFoundError si l'id est inconnu).
+        fetchRecipe: async (id) => {
+          const cached = findMyRecipe(id) ?? get().recipes.find((r) => r.id === id);
+          return cached ?? recipeRepository.getById(id);
+        },
+
+        addRecipe: (draft) => {
+          const recipe: Recipe = { ...draft, id: `u-${generateId()}` };
+          return updateMyRecipes((recipes) => [recipe, ...recipes]) ? recipe.id : null;
+        },
+
+        updateRecipe: (id, draft) => {
+          updateMyRecipes((recipes) => recipes.map((r) => (r.id === id ? { ...draft, id } : r)));
+        },
+
+        deleteRecipe: (id) => {
+          updateMyRecipes((recipes) => recipes.filter((r) => r.id !== id));
+        },
+      };
+    },
+    {
+      name: 'recipes',
+      storage: createJSONStorage(() => zustandStorage),
+      // Seules les recettes personnelles sont sauvegardées ; le catalogue vient du repository.
+      partialize: (state) => ({ myRecipesByUser: state.myRecipesByUser }),
+    },
+  ),
+);
+
+// ---------- Recettes personnelles : sélecteurs et hooks dédiés ----------
+
+export const selectMyRecipes =
+  (userId: string | null) =>
+  (state: RecipeStore): Recipe[] =>
+    userId ? state.myRecipesByUser[userId] ?? EMPTY : EMPTY;
+
+export function useMyRecipes(): Recipe[] {
+  const userId = useAuthStore((s) => s.currentUserId);
+  return useRecipesStore(selectMyRecipes(userId));
+}
+
+// Lecture ponctuelle (hors composant), utilisée par fetchRecipe.
+export function findMyRecipe(id: string): Recipe | undefined {
+  const userId = useAuthStore.getState().currentUserId;
+  return selectMyRecipes(userId)(useRecipesStore.getState()).find((r) => r.id === id);
+}
 
 // ---------- Filtres et valeurs dérivées ----------
 
@@ -102,5 +177,5 @@ export function countByCategory(recipes: Recipe[]): Record<Category, number> {
   return counts;
 }
 
-export const selectRecipesByCategory = (category: Category) => (state: RecipeState) =>
+export const selectRecipesByCategory = (category: Category) => (state: RecipeStore) =>
   state.recipes.filter((r) => r.category === category);

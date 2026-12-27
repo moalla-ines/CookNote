@@ -4,8 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 import type { Recipe } from '@/types';
 import { useAuthStore } from './useAuthStore';
-import { useRecipesStore } from './useRecipesStore';
-import { useMyRecipes } from './useMyRecipesStore';
+import { useRecipesStore, useMyRecipes } from './useRecipesStore';
 import { zustandStorage } from './storage';
 
 // Favoris séparés par utilisateur : { [userId]: [recipeId, ...] }.

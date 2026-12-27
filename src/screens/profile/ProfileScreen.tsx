@@ -5,7 +5,7 @@ import { useTheme } from '@/theme';
 import { useAuthStore, useCurrentUser } from '@/store/useAuthStore';
 import { useFavoritesCount } from '@/store/useFavoritesStore';
 import { useJournalStats } from '@/store/useJournalStore';
-import { useMyRecipes } from '@/store/useMyRecipesStore';
+import { useMyRecipes } from '@/store/useRecipesStore';
 import { usePreferencesStore } from '@/store/usePreferencesStore';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { AppText, Button, Card } from '@/components/atoms';
