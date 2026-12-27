@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
-import { Check, Clock, Heart, Pencil, SearchX, ShoppingCart, Trash } from 'lucide-react-native';
+import { Check, Clock, Heart, Pencil, QrCode, SearchX, ShoppingCart, Trash } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import type { DiscoverStackParamList } from '@/navigation/types';
@@ -13,7 +13,7 @@ import { useShoppingStore } from '@/store/useShoppingStore';
 import { scaleIngredients } from '@/utils/scaleQuantity';
 import { AppText, Badge, Button, IconButton, RecipeImage } from '@/components/atoms';
 import { difficultyTone, EmptyState, ErrorState, IngredientRow, ServingsStepper, StepItem } from '@/components/molecules';
-import { ScreenHeader } from '@/components/organisms';
+import { ScreenHeader, ShareRecipeModal } from '@/components/organisms';
 import { AppLayout } from '@/components/templates';
 
 // Écran partagé par les onglets Découvrir et Mes recettes : seul "route" est utilisé,
@@ -141,6 +141,7 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
   const [servings, setServings] = useState(recipe.servings);
   // Nombre de personnes au moment de l'ajout : affiche la confirmation sous le bouton.
   const [addedFor, setAddedFor] = useState<number | null>(null);
+  const [shareVisible, setShareVisible] = useState(false);
 
   const addIngredients = () => {
     addToShoppingList(recipe, servings);
@@ -161,13 +162,16 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
           subtitle={CATEGORY_LABELS[recipe.category]}
           onBack={onBack}
           right={
-            <IconButton
-              icon={Heart}
-              accessibilityLabel={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-              color="primary"
-              filled={isFavorite}
-              onPress={() => toggleFavorite(recipe.id)}
-            />
+            <View style={{ flexDirection: 'row' }}>
+              <IconButton icon={QrCode} accessibilityLabel="Partager par QR code" onPress={() => setShareVisible(true)} />
+              <IconButton
+                icon={Heart}
+                accessibilityLabel={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                color="primary"
+                filled={isFavorite}
+                onPress={() => toggleFavorite(recipe.id)}
+              />
+            </View>
           }
         />
       }
@@ -218,6 +222,8 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
           <StepItem key={`${index}-${step}`} index={index + 1} text={step} />
         ))}
       </View>
+
+      <ShareRecipeModal recipe={recipe} visible={shareVisible} onClose={() => setShareVisible(false)} />
     </AppLayout>
   );
 }

@@ -4,6 +4,8 @@ import type { AsyncStatus, Category, Difficulty, Recipe, RecipeDraft } from '@/t
 import { CATEGORIES } from '@/types';
 import { recipeRepository } from '@/repositories/recipeRepository';
 import { generateId } from '@/utils/id';
+import { deletePhoto } from '@/utils/photoStorage';
+import { omitKey } from '@/utils/records';
 import { useAuthStore } from './useAuthStore';
 import { zustandStorage } from './storage';
 
@@ -35,6 +37,8 @@ interface RecipeActions {
   addRecipe: (draft: RecipeDraft) => string | null;
   updateRecipe: (id: string, draft: RecipeDraft) => void;
   deleteRecipe: (id: string) => void;
+  // Suppression du compte : efface ses recettes personnelles et leurs photos.
+  clearUserData: (userId: string) => Promise<void>;
 }
 
 type RecipeStore = RecipeState & RecipeActions;
@@ -124,7 +128,17 @@ export const useRecipesStore = create<RecipeStore>()(
         },
 
         deleteRecipe: (id) => {
+          const image = findMyRecipe(id)?.image;
           updateMyRecipes((recipes) => recipes.filter((r) => r.id !== id));
+          // On supprime aussi la photo copiée : sinon elle resterait sur le téléphone.
+          if (image) void deletePhoto(image);
+        },
+
+        clearUserData: async (userId) => {
+          const recipes = get().myRecipesByUser[userId] ?? EMPTY;
+          set((state) => ({ myRecipesByUser: omitKey(state.myRecipesByUser, userId) }));
+          // deletePhoto ignore les images du catalogue : seules les photos copiées sont supprimées.
+          await Promise.all(recipes.map((recipe) => (recipe.image ? deletePhoto(recipe.image) : Promise.resolve())));
         },
       };
     },

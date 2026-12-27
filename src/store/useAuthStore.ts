@@ -4,6 +4,7 @@ import type { AsyncStatus, LoginInput, PublicUser, RegisterInput, User } from '@
 import { generateId } from '@/utils/id';
 import { generateSalt, hashPassword, verifyPassword } from '@/utils/password';
 import { normalizeEmail } from '@/utils/validators';
+import { omitKey } from '@/utils/records';
 import { zustandStorage } from './storage';
 
 interface AuthState {
@@ -18,6 +19,8 @@ interface AuthActions {
   register: (input: RegisterInput) => Promise<boolean>;
   login: (input: LoginInput) => Promise<boolean>;
   logout: () => void;
+  // Retire le compte connecté et ferme la session (les autres données sont effacées par deleteCurrentAccount).
+  removeCurrentUser: () => void;
   clearError: () => void;
   setHasHydrated: (value: boolean) => void;
 }
@@ -77,6 +80,13 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
 
       logout: () => set({ currentUserId: null, status: 'idle', error: null }),
+      removeCurrentUser: () =>
+        set((state) => ({
+          users: state.currentUserId ? omitKey(state.users, state.currentUserId) : state.users,
+          currentUserId: null,
+          status: 'idle',
+          error: null,
+        })),
       clearError: () => set({ status: 'idle', error: null }),
       setHasHydrated: (hasHydrated) => set({ hasHydrated }),
     }),

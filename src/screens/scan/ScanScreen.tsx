@@ -44,7 +44,7 @@ export function ScanScreen({ navigation }: RootStackScreenProps<'Scan'>) {
         // l'identifiant au formulaire du carnet, sans en créer un deuxième.
         navigation.popTo('Main', {
           screen: 'JournalTab',
-          params: { screen: 'JournalEntryForm', params: { recipeId } },
+          params: { screen: 'JournalEntryForm', params: { recipeId, scanId: String(Date.now()) } },
         });
       } catch (error) {
         setState({
@@ -97,6 +97,22 @@ export function ScanScreen({ navigation }: RootStackScreenProps<'Scan'>) {
             onAction={() => void Linking.openSettings()}
           />
         )}
+      </SafeAreaView>
+    );
+  }
+
+  // ---------- Aucune caméra disponible (émulateur sans caméra, appareil défectueux) ----------
+  if (!device) {
+    return (
+      <SafeAreaView style={[styles.fill, { backgroundColor: theme.colors.background }]}>
+        <View style={[styles.top, { padding: theme.spacing.md }]}>{closeButton}</View>
+        <EmptyState
+          icon={ScanLine}
+          title="Caméra indisponible"
+          message="Aucune caméra n'a été trouvée sur cet appareil. Choisissez la recette dans la liste."
+          actionLabel="Retour"
+          onAction={() => navigation.goBack()}
+        />
       </SafeAreaView>
     );
   }
