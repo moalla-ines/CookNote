@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Link } from 'lucide-react-native';
 import { useTheme } from '@/theme';
 import type { JournalEntry } from '@/types';
@@ -45,11 +45,8 @@ export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
           <AppText numberOfLines={3}>« {entry.comment} »</AppText>
         ) : null}
       </View>
-      {entry.photoUri ? (
-        <Image source={{ uri: entry.photoUri }} style={[styles.photo, { borderRadius: theme.radius.md }]} />
-      ) : (
-        <RecipeImage image={undefined} style={styles.photo} />
-      )}
+      {/* La photo est dans le dossier documents : RecipeImage reconstruit son chemin complet. */}
+      <RecipeImage image={entry.photo} style={styles.photo} />
     </Pressable>
   );
 }

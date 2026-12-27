@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 import type { Category } from '@/types';
+import { isStoredPhoto, toPhotoUri } from './photoStorage';
 
 // Images du catalogue : le JSON contient un nom de fichier, ce tableau fait le lien
 // avec l'image embarquée dans l'app. require() doit recevoir un chemin écrit en dur :
@@ -30,11 +31,16 @@ export const CATEGORY_COVERS: Record<Category, string> = {
   snack: 'croque-monsieur.jpg',
 };
 
-// Renvoie l'image d'une recette, ou null pour afficher l'image de remplacement.
-// Les recettes personnelles et le carnet stockent un chemin de fichier (file://...).
+// Renvoie l'image à afficher, ou null pour l'image de remplacement :
+// - "photos/abc.jpg" : photo copiée dans le dossier documents (recette perso, carnet) ;
+// - "file://…" : photo temporaire qui vient d'être prise (aperçu dans un formulaire) ;
+// - "pates-thon.jpg" : image du catalogue embarquée dans l'app.
 export function getRecipeImage(image: string | undefined): ImageSourcePropType | null {
   if (!image) {
     return null;
+  }
+  if (isStoredPhoto(image)) {
+    return { uri: toPhotoUri(image) };
   }
   if (image.startsWith('file://') || image.startsWith('content://')) {
     return { uri: image };

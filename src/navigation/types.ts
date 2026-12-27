@@ -24,7 +24,9 @@ export type MyRecipesStackParamList = {
 
 export type JournalStackParamList = {
   Journal: undefined;
+  // recipeId : renvoyé par l'écran de scan quand un QR code a été lu.
   JournalEntryForm: { recipeId?: string } | undefined;
+  JournalEntryDetail: { entryId: string };
 };
 
 export type AppTabParamList = {
