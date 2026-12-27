@@ -1,7 +1,8 @@
-import { StyleSheet, Switch, View } from 'react-native';
-import { LogOut, Moon, Sun } from 'lucide-react-native';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { LogOut, Moon, Sun, Trash } from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
+import { deleteCurrentAccount } from '@/store/accountActions';
 import { useAuthStore, useCurrentUser } from '@/store/useAuthStore';
 import { useFavoritesCount } from '@/store/useFavoritesStore';
 import { useJournalStats } from '@/store/useJournalStore';
@@ -25,6 +26,16 @@ export function ProfileScreen({ navigation }: RootStackScreenProps<'Profile'>) {
   const { simulateErrors, setSimulateErrors } = usePreferencesStore(
     useShallow((s) => ({ simulateErrors: s.simulateErrors, setSimulateErrors: s.setSimulateErrors })),
   );
+
+  const confirmDeleteAccount = () =>
+    Alert.alert(
+      'Supprimer mon compte ?',
+      'Votre compte, vos favoris, vos recettes, votre liste de courses et votre carnet (photos comprises) seront définitivement supprimés.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: () => void deleteCurrentAccount() },
+      ],
+    );
 
   return (
     <AppLayout edges={['top', 'bottom']} header={<ScreenHeader title="Profil" onBack={() => navigation.goBack()} />}>
@@ -76,6 +87,9 @@ export function ProfileScreen({ navigation }: RootStackScreenProps<'Profile'>) {
       <View>
         {/* Déconnexion : le flux privé disparaît, on revient sur Connexion. */}
         <Button title="Se déconnecter" icon={LogOut} variant="outline" fullWidth onPress={logout} />
+      </View>
+      <View>
+        <Button title="Supprimer mon compte" icon={Trash} variant="ghost" fullWidth onPress={confirmDeleteAccount} />
       </View>
     </AppLayout>
   );

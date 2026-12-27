@@ -6,3 +6,8 @@ export function parseRecipeQr(value: string): string | null {
   const match = RECIPE_QR_PATTERN.exec(value.trim());
   return match?.[1] ?? null;
 }
+
+// Construit le contenu du QR code de partage d'une recette (format lu par parseRecipeQr).
+export function buildRecipeQr(recipeId: string): string {
+  return `cooknote://recipe/${recipeId}`;
+}

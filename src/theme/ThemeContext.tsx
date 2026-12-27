@@ -13,7 +13,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 interface ThemeProviderProps {
   children: ReactNode;
-  // Mode sauvegardé (MMKV) : branché quand le stockage sera installé.
+  // Mode sauvegardé dans MMKV (via usePreferencesStore), relu au démarrage.
   initialMode?: ThemeMode;
   onModeChange?: (mode: ThemeMode) => void;
 }

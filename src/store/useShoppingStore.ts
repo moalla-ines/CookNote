@@ -5,6 +5,7 @@ import type { Recipe, ShoppingItem } from '@/types';
 import { generateId } from '@/utils/id';
 import { scaleIngredients } from '@/utils/scaleQuantity';
 import { useAuthStore } from './useAuthStore';
+import { omitKey } from '@/utils/records';
 import { zustandStorage } from './storage';
 
 // Liste de courses séparée par utilisateur : { [userId]: ShoppingItem[] }.
@@ -17,6 +18,7 @@ interface ShoppingActions {
   toggleItem: (itemId: string) => void;
   removeChecked: () => void;
   clearAll: () => void;
+  clearUserData: (userId: string) => void;
 }
 
 type ShoppingStore = ShoppingState & ShoppingActions;
@@ -58,6 +60,8 @@ export const useShoppingStore = create<ShoppingStore>()(
         removeChecked: () => updateCurrentList((items) => items.filter((item) => !item.checked)),
 
         clearAll: () => updateCurrentList(() => EMPTY),
+
+        clearUserData: (userId) => set((state) => ({ byUser: omitKey(state.byUser, userId) })),
       };
     },
     {

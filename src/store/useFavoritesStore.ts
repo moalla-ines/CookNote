@@ -5,17 +5,25 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Recipe } from '@/types';
 import { useAuthStore } from './useAuthStore';
 import { useRecipesStore, useMyRecipes } from './useRecipesStore';
+import { omitKey } from '@/utils/records';
 import { zustandStorage } from './storage';
 
 // Favoris séparés par utilisateur : { [userId]: [recipeId, ...] }.
 interface FavoritesState {
   byUser: Record<string, string[]>;
-  toggleFavorite: (recipeId: string) => void;
 }
+
+interface FavoritesActions {
+  toggleFavorite: (recipeId: string) => void;
+  // Suppression du compte : efface les favoris de cet utilisateur.
+  clearUserData: (userId: string) => void;
+}
+
+type FavoritesStore = FavoritesState & FavoritesActions;
 
 const EMPTY: string[] = [];
 
-export const useFavoritesStore = create<FavoritesState>()(
+export const useFavoritesStore = create<FavoritesStore>()(
   persist(
     (set) => ({
       byUser: {},
@@ -30,6 +38,7 @@ export const useFavoritesStore = create<FavoritesState>()(
           return { byUser: { ...state.byUser, [userId]: next } };
         });
       },
+      clearUserData: (userId) => set((state) => ({ byUser: omitKey(state.byUser, userId) })),
     }),
     {
       name: 'favorites',

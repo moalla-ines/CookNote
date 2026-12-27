@@ -1,18 +1,19 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useShallow } from 'zustand/react/shallow';
 import { ThemeProvider } from '@/theme';
 import { RootNavigator } from '@/navigation/RootNavigator';
-import { usePreferencesStore } from '@/store/usePreferencesStore';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useCurrentThemeMode, usePreferencesStore } from '@/store/usePreferencesStore';
 
 export default function App() {
-  // Le thème choisi est sauvegardé dans MMKV et relu au démarrage.
-  const { themeMode, setThemeMode } = usePreferencesStore(
-    useShallow((s) => ({ themeMode: s.themeMode, setThemeMode: s.setThemeMode })),
-  );
+  // Le thème est sauvegardé dans MMKV, séparément pour chaque compte, et relu au démarrage.
+  const currentUserId = useAuthStore((s) => s.currentUserId);
+  const themeMode = useCurrentThemeMode();
+  const setThemeMode = usePreferencesStore((s) => s.setThemeMode);
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider initialMode={themeMode ?? undefined} onModeChange={setThemeMode}>
+      {/* key : à chaque connexion ou déconnexion, le thème repart de celui du nouveau compte. */}
+      <ThemeProvider key={currentUserId ?? 'guest'} initialMode={themeMode} onModeChange={setThemeMode}>
         <RootNavigator />
       </ThemeProvider>
     </SafeAreaProvider>

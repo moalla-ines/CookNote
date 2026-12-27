@@ -5,6 +5,7 @@ import type { JournalEntry, JournalEntryDraft } from '@/types';
 import { generateId } from '@/utils/id';
 import { deletePhoto, persistIfTemporary } from '@/utils/photoStorage';
 import { useAuthStore } from './useAuthStore';
+import { omitKey } from '@/utils/records';
 import { zustandStorage } from './storage';
 
 // Carnet de cuisine séparé par utilisateur : { [userId]: JournalEntry[] }.
@@ -16,6 +17,8 @@ interface JournalActions {
   // La photo du brouillon est temporaire : elle est copiée dans le dossier documents.
   addEntry: (draft: JournalEntryDraft) => Promise<string | null>;
   deleteEntry: (id: string) => Promise<void>;
+  // Suppression du compte : efface les entrées ET leurs fichiers photo.
+  clearUserData: (userId: string) => Promise<void>;
 }
 
 type JournalStore = JournalState & JournalActions;
@@ -46,6 +49,12 @@ export const useJournalStore = create<JournalStore>()(
         }));
         // On supprime aussi le fichier : sinon les photos s'accumuleraient sur le téléphone.
         if (entry) await deletePhoto(entry.photo);
+      },
+
+      clearUserData: async (userId) => {
+        const entries = get().byUser[userId] ?? EMPTY;
+        set((state) => ({ byUser: omitKey(state.byUser, userId) }));
+        await Promise.all(entries.map((entry) => deletePhoto(entry.photo)));
       },
     }),
     {

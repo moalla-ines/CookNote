@@ -25,7 +25,8 @@ export type MyRecipesStackParamList = {
 export type JournalStackParamList = {
   Journal: undefined;
   // recipeId : renvoyé par l'écran de scan quand un QR code a été lu.
-  JournalEntryForm: { recipeId?: string } | undefined;
+  // scanId change à chaque scan : rescanner le même QR remet bien la recette.
+  JournalEntryForm: { recipeId?: string; scanId?: string } | undefined;
   JournalEntryDetail: { entryId: string };
 };
 
@@ -75,7 +76,6 @@ export type JournalStackScreenProps<T extends keyof JournalStackParamList> = Com
 // useNavigation() sans paramètre connaît toute la racine (navigation depuis un composant).
 declare global {
   namespace ReactNavigation {
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface RootParamList extends RootStackParamList {}
   }
 }
