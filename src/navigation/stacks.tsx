@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CategoryScreen } from '@/screens/discover/CategoryScreen';
 import { DiscoverScreen } from '@/screens/discover/DiscoverScreen';
 import { RecipeDetailScreen } from '@/screens/discover/RecipeDetailScreen';
+import { JournalEntryDetailScreen } from '@/screens/journal/JournalEntryDetailScreen';
 import { JournalEntryFormScreen } from '@/screens/journal/JournalEntryFormScreen';
 import { JournalScreen } from '@/screens/journal/JournalScreen';
 import { MyRecipesScreen } from '@/screens/my-recipes/MyRecipesScreen';
@@ -38,6 +39,7 @@ export function JournalNavigator() {
     <JournalStack.Navigator screenOptions={{ headerShown: false }}>
       <JournalStack.Screen name="Journal" component={JournalScreen} />
       <JournalStack.Screen name="JournalEntryForm" component={JournalEntryFormScreen} />
+      <JournalStack.Screen name="JournalEntryDetail" component={JournalEntryDetailScreen} />
     </JournalStack.Navigator>
   );
 }

@@ -30,3 +30,20 @@ jest.mock('react-native-quick-crypto', () => {
     },
   };
 });
+
+// Système de fichiers simulé : les "fichiers" sont gardés dans un Set en mémoire.
+jest.mock('@dr.pogodin/react-native-fs', () => {
+  const files = new Set<string>();
+  const strip = (path: string) => path.replace('file://', '');
+  return {
+    DocumentDirectoryPath: '/docs',
+    exists: jest.fn(async (path: string) => files.has(strip(path)) || strip(path) === '/docs/photos'),
+    mkdir: jest.fn(async () => undefined),
+    copyFile: jest.fn(async (_from: string, into: string) => {
+      files.add(strip(into));
+    }),
+    unlink: jest.fn(async (path: string) => {
+      files.delete(strip(path));
+    }),
+  };
+});

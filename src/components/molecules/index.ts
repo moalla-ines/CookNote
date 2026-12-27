@@ -11,6 +11,7 @@ export * from './PasswordField';
 export * from './RatingStars';
 export * from './RecipeCard';
 export * from './RecipeCardSkeleton';
+export * from './RecipeTile';
 export * from './SearchBar';
 export * from './SegmentedControl';
 export * from './ServingsStepper';

@@ -5,7 +5,9 @@ export interface JournalEntry {
   id: string;
   recipeId: string;
   recipeTitle: string;
-  photoUri: string; // chemin dans le dossier documents de l'app
+  // Chemin de la photo dans le dossier documents de l'app (ex. "photos/3f2a….jpg").
+  // On stocke un chemin relatif : le dossier de l'app peut changer après une mise à jour.
+  photo: string;
   date: string; // date ISO
   rating: Rating;
   comment: string;

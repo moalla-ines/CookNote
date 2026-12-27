@@ -4,6 +4,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
 import { useAuthStore, useCurrentUser } from '@/store/useAuthStore';
 import { useFavoritesCount } from '@/store/useFavoritesStore';
+import { useJournalStats } from '@/store/useJournalStore';
+import { useMyRecipes } from '@/store/useMyRecipesStore';
 import { usePreferencesStore } from '@/store/usePreferencesStore';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { AppText, Button, Card } from '@/components/atoms';
@@ -18,6 +20,8 @@ export function ProfileScreen({ navigation }: RootStackScreenProps<'Profile'>) {
   const user = useCurrentUser();
   const logout = useAuthStore((s) => s.logout);
   const favoritesCount = useFavoritesCount();
+  const createdCount = useMyRecipes().length;
+  const { count: journalCount, averageRating } = useJournalStats();
   const { simulateErrors, setSimulateErrors } = usePreferencesStore(
     useShallow((s) => ({ simulateErrors: s.simulateErrors, setSimulateErrors: s.setSimulateErrors })),
   );
@@ -34,11 +38,14 @@ export function ProfileScreen({ navigation }: RootStackScreenProps<'Profile'>) {
         </Card>
       ) : null}
 
-      <Card style={{ gap: spacing.xs }}>
+      <Card style={{ gap: spacing.md }}>
         <AppText variant="subtitle">Statistiques</AppText>
-        <AppText color="textMuted">
-          {favoritesCount} recette{favoritesCount > 1 ? 's' : ''} en favori
-        </AppText>
+        <View style={[styles.stats, { gap: spacing.sm }]}>
+          <Stat value={String(favoritesCount)} label="Favoris" />
+          <Stat value={String(createdCount)} label="Créées" />
+          <Stat value={String(journalCount)} label="Plats réalisés" />
+          <Stat value={averageRating === null ? '-' : `${averageRating}/5`} label="Note moyenne" />
+        </View>
       </Card>
 
       <Card style={{ gap: spacing.md }}>
@@ -74,7 +81,20 @@ export function ProfileScreen({ navigation }: RootStackScreenProps<'Profile'>) {
   );
 }
 
+// Une statistique : grand chiffre + libellé.
+function Stat({ value, label }: { value: string; label: string }) {
+  const { theme } = useTheme();
+  return (
+    <View style={[styles.stat, { backgroundColor: theme.colors.surfaceAlt, borderRadius: theme.radius.md, padding: theme.spacing.md }]}>
+      <AppText variant="heading" color="primary">{value}</AppText>
+      <AppText variant="caption" color="textMuted">{label}</AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  stats: { flexDirection: 'row', flexWrap: 'wrap' },
+  stat: { flexGrow: 1, flexBasis: '45%' },
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   bold: { fontWeight: '600' },

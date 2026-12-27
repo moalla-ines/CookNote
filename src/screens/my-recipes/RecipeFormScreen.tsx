@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { ImagePlus, Plus } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
 import { CATEGORIES, CATEGORY_LABELS, DIFFICULTIES, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import type { MyRecipesStackScreenProps } from '@/navigation/types';
 import { useMyRecipes, useMyRecipesStore } from '@/store/useMyRecipesStore';
+import { persistIfTemporary } from '@/utils/photoStorage';
 import {
   hasRecipeErrors,
   toRecipeDraft,
@@ -15,9 +16,9 @@ import {
   type RecipeFormValues,
   type StepRowValues,
 } from '@/utils/validators';
-import { AppText, Button, Card, Icon } from '@/components/atoms';
+import { AppText, Button } from '@/components/atoms';
 import { FilterChip, FormField, IngredientInputRow, StepInputRow } from '@/components/molecules';
-import { ScreenHeader } from '@/components/organisms';
+import { PhotoPicker, ScreenHeader } from '@/components/organisms';
 import { AppLayout } from '@/components/templates';
 
 // Clé de ligne : unique et stable, même si on supprime une ligne au milieu de la liste.
@@ -76,12 +77,18 @@ export function RecipeFormScreen({ navigation, route }: MyRecipesStackScreenProp
   const updateStep = (row: StepRowValues) => set('steps', values.steps.map((r) => (r.key === row.key ? row : r)));
   const removeStep = (key: string) => set('steps', values.steps.filter((r) => r.key !== key));
 
-  const save = () => {
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
     const validation = validateRecipeForm(values);
     setErrors(validation);
     if (hasRecipeErrors(validation)) return;
 
-    const draft = toRecipeDraft(values);
+    // Une photo qui vient d'être prise est temporaire : on la copie dans le dossier documents.
+    setSaving(true);
+    const image = await persistIfTemporary(values.image).catch(() => '');
+    setSaving(false);
+    const draft = toRecipeDraft({ ...values, image });
     if (existing) {
       updateRecipe(existing.id, draft);
       navigation.goBack();
@@ -97,17 +104,14 @@ export function RecipeFormScreen({ navigation, route }: MyRecipesStackScreenProp
       header={<ScreenHeader title={existing ? 'Modifier la recette' : 'Nouvelle recette'} onBack={() => navigation.goBack()} />}
       footer={
         <View style={{ padding: spacing.lg }}>
-          <Button title={existing ? 'Enregistrer les modifications' : 'Créer la recette'} fullWidth onPress={save} />
+          <Button title={existing ? 'Enregistrer les modifications' : 'Créer la recette'} fullWidth loading={saving} onPress={() => void save()} />
         </View>
       }
     >
-      {/* Photo : caméra et galerie arrivent en semaine 3 (VisionCamera, image-picker). */}
-      <Card style={{ alignItems: 'center', gap: spacing.sm }}>
-        <Icon icon={ImagePlus} size={32} color="textMuted" />
-        <AppText variant="caption" color="textMuted" align="center">
-          Photo de la recette : bientôt disponible
-        </AppText>
-      </Card>
+      <View style={{ gap: spacing.sm }}>
+        <AppText variant="caption" style={{ fontWeight: '600' }}>Photo (facultative)</AppText>
+        <PhotoPicker value={values.image} onChange={(uri) => set('image', uri)} />
+      </View>
 
       <FormField label="Titre" value={values.title} error={errors.title} onChangeText={(text) => set('title', text)} />
 
