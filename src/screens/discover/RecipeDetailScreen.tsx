@@ -173,7 +173,7 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
         />
       }
     >
-      <RecipeImage image={recipe.image} style={{ height: 200, borderRadius: theme.radius.lg }} iconSize={48} />
+      <RecipeImage image={recipe.image} category={recipe.category} style={{ height: 220, borderRadius: theme.radius.lg }} iconSize={64} />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
         <Badge label={`${recipe.durationMin} min`} icon={Clock} />

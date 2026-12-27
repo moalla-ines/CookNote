@@ -10,7 +10,7 @@ import { CATEGORY_COVERS } from '@/utils/recipeImages';
 import { applyFilters, countByCategory, useRecipesStore, type RecipeFilters } from '@/store/useRecipesStore';
 import { useFavoriteIds, useFavoritesStore } from '@/store/useFavoritesStore';
 import { AppText, Button, IconButton } from '@/components/atoms';
-import { EmptyState, ErrorState, FilterChip, RecipeCard, RecipeCardSkeleton, SearchBar } from '@/components/molecules';
+import { EmptyState, ErrorState, FilterChip, RecipeCard, RecipeCardSkeleton, RecipeTile, SearchBar } from '@/components/molecules';
 import { CategoryGrid, DailyRecipeHero, ScreenHeader } from '@/components/organisms';
 import { AppLayout } from '@/components/templates';
 
@@ -70,7 +70,7 @@ export function DiscoverScreen({ navigation }: DiscoverStackScreenProps<'Discove
     [debouncedQuery, searchResults, recipes, filters],
   );
   const counts = useMemo(() => countByCategory(recipes), [recipes]);
-  const quickRecipes = useMemo(() => recipes.filter((r) => r.durationMin <= 20).slice(0, 3), [recipes]);
+  const quickRecipes = useMemo(() => recipes.filter((r) => r.durationMin <= 20), [recipes]);
 
   const openRecipe = (recipeId: string) => navigation.navigate('RecipeDetail', { recipeId });
   const toggleDifficulty = (difficulty: Difficulty) =>
@@ -190,10 +190,28 @@ export function DiscoverScreen({ navigation }: DiscoverStackScreenProps<'Discove
     </View>
   );
 
+  // Carrousel horizontal : une FlatList horizontale dans une liste verticale ne pose pas
+  // de problème de défilement (axes différents).
   const listFooter = (
     <View style={{ gap: spacing.md }}>
-      <AppText variant="subtitle">Recettes rapides</AppText>
-      {quickRecipes.map((r) => renderCard(r.id))}
+      <AppText variant="subtitle">Recettes rapides (≤ 20 min)</AppText>
+      <FlatList
+        horizontal
+        data={quickRecipes}
+        keyExtractor={(item) => item.id}
+        showsHorizontalScrollIndicator={false}
+        // Marges négatives : le carrousel va jusqu'aux bords de l'écran, l'ombre n'est pas coupée.
+        style={{ marginHorizontal: -spacing.lg }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.md }}
+        renderItem={({ item }) => (
+          <RecipeTile
+            recipe={item}
+            onPress={() => openRecipe(item.id)}
+            isFavorite={favoriteIds.includes(item.id)}
+            onToggleFavorite={() => toggleFavorite(item.id)}
+          />
+        )}
+      />
     </View>
   );
 

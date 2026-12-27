@@ -26,7 +26,7 @@ export function DailyRecipeHero({ recipe, onPress, onShuffle, shuffling = false 
       onPress={onPress}
       style={[styles.base, { borderRadius: theme.radius.lg }]}
     >
-      <RecipeImage image={recipe.image} style={StyleSheet.absoluteFill} iconSize={48} />
+      <RecipeImage image={recipe.image} category={recipe.category} style={StyleSheet.absoluteFill} iconSize={56} />
       <View style={[styles.overlay, { backgroundColor: colors.overlay, padding: spacing.lg, gap: spacing.sm }]}>
         <AppText variant="title" style={styles.white} numberOfLines={2}>
           {recipe.title}
