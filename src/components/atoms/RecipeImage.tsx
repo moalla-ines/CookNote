@@ -29,7 +29,7 @@ export function RecipeImage({ image, category, style, iconSize = 32 }: RecipeIma
   return (
     <View style={[styles.base, { backgroundColor: theme.colors[fallback.tint], borderRadius: theme.radius.md }, style]}>
       {source ? (
-        <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" fadeDuration={150} />
+        <Image source={source} style={styles.photo} resizeMode="cover" fadeDuration={150} />
       ) : (
         <Text style={{ fontSize: iconSize * 1.3 }} accessibilityElementsHidden importantForAccessibility="no">
           {fallback.emoji}
@@ -41,4 +41,7 @@ export function RecipeImage({ image, category, style, iconSize = 32 }: RecipeIma
 
 const styles = StyleSheet.create({
   base: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  // Largeur et hauteur explicites : sur Android, une image require() reçoit sinon la taille
+  // du fichier (600 × 600) et seul son coin haut-gauche apparaît dans le cadre.
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
 });
