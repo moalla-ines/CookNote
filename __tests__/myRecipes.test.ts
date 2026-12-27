@@ -1,6 +1,5 @@
 import { useAuthStore } from '@/store/useAuthStore';
-import { isPersonalRecipeId, selectMyRecipes, useMyRecipesStore } from '@/store/useMyRecipesStore';
-import { useRecipesStore } from '@/store/useRecipesStore';
+import { isPersonalRecipeId, selectMyRecipes, useRecipesStore } from '@/store/useRecipesStore';
 import { hasRecipeErrors, toRecipeDraft, validateRecipeForm, type RecipeFormValues } from '@/utils/validators';
 
 const validForm: RecipeFormValues = {
@@ -60,35 +59,35 @@ describe('validateRecipeForm', () => {
   });
 });
 
-describe('useMyRecipesStore', () => {
+describe('useRecipesStore', () => {
   beforeEach(async () => {
     useAuthStore.setState({ users: {}, currentUserId: null, status: 'idle', error: null });
-    useMyRecipesStore.setState({ byUser: {} });
+    useRecipesStore.setState({ myRecipesByUser: {} });
     await useAuthStore.getState().register({ name: 'Ines', email: 'ines@mail.com', password: 'motdepasse' });
   });
 
-  const mine = () => selectMyRecipes(useAuthStore.getState().currentUserId)(useMyRecipesStore.getState());
+  const mine = () => selectMyRecipes(useAuthStore.getState().currentUserId)(useRecipesStore.getState());
 
   it('crée, modifie puis supprime une recette personnelle', () => {
-    const id = useMyRecipesStore.getState().addRecipe(toRecipeDraft(validForm)) ?? '';
+    const id = useRecipesStore.getState().addRecipe(toRecipeDraft(validForm)) ?? '';
     expect(isPersonalRecipeId(id)).toBe(true);
     expect(mine()).toHaveLength(1);
 
-    useMyRecipesStore.getState().updateRecipe(id, { ...toRecipeDraft(validForm), title: 'Lablabi épicé' });
+    useRecipesStore.getState().updateRecipe(id, { ...toRecipeDraft(validForm), title: 'Lablabi épicé' });
     expect(mine()[0]?.title).toBe('Lablabi épicé');
 
-    useMyRecipesStore.getState().deleteRecipe(id);
+    useRecipesStore.getState().deleteRecipe(id);
     expect(mine()).toHaveLength(0);
   });
 
   it('la fiche retrouve une recette personnelle par son id', async () => {
-    const id = useMyRecipesStore.getState().addRecipe(toRecipeDraft(validForm)) ?? '';
+    const id = useRecipesStore.getState().addRecipe(toRecipeDraft(validForm)) ?? '';
     const recipe = await useRecipesStore.getState().fetchRecipe(id);
     expect(recipe.title).toBe('Lablabi');
   });
 
   it("n'est pas visible depuis un autre compte", async () => {
-    useMyRecipesStore.getState().addRecipe(toRecipeDraft(validForm));
+    useRecipesStore.getState().addRecipe(toRecipeDraft(validForm));
     useAuthStore.getState().logout();
     await useAuthStore.getState().register({ name: 'Sami', email: 'sami@mail.com', password: 'motdepasse' });
     expect(mine()).toHaveLength(0);

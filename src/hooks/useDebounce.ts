@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 // Renvoie "value" seulement quand elle n'a pas changé pendant "delayMs".
 // Pendant la frappe, la recherche n'est donc lancée qu'une fois, à la fin.
-export function useDebounce<T>(value: T, delayMs = 350): T {
+export function useDebounce<T>(value: T, delayMs = 400): T {
   const [debounced, setDebounced] = useState(value);
 
   useEffect(() => {

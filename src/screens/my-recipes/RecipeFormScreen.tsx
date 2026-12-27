@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTheme } from '@/theme';
 import { CATEGORIES, CATEGORY_LABELS, DIFFICULTIES, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import type { MyRecipesStackScreenProps } from '@/navigation/types';
-import { useMyRecipes, useMyRecipesStore } from '@/store/useMyRecipesStore';
+import { useMyRecipes, useRecipesStore } from '@/store/useRecipesStore';
 import { persistIfTemporary } from '@/utils/photoStorage';
 import {
   hasRecipeErrors,
@@ -59,7 +59,7 @@ export function RecipeFormScreen({ navigation, route }: MyRecipesStackScreenProp
   const { spacing } = theme;
   const recipeId = route.params?.recipeId;
   const existing = useMyRecipes().find((r) => r.id === recipeId);
-  const { addRecipe, updateRecipe } = useMyRecipesStore(
+  const { addRecipe, updateRecipe } = useRecipesStore(
     useShallow((s) => ({ addRecipe: s.addRecipe, updateRecipe: s.updateRecipe })),
   );
 
