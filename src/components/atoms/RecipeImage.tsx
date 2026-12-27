@@ -1,26 +1,39 @@
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { UtensilsCrossed } from 'lucide-react-native';
-import { useTheme } from '@/theme';
+import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme, type ColorPalette } from '@/theme';
+import type { Category } from '@/types';
 import { getRecipeImage } from '@/utils/recipeImages';
-import { Icon } from './Icon';
 
 export interface RecipeImageProps {
   image: string | undefined;
+  // Sert à choisir l'illustration de remplacement quand la recette n'a pas de photo.
+  category?: Category;
   style?: StyleProp<ViewStyle>;
   iconSize?: number;
 }
 
-// Affiche la photo de la recette, ou une image de remplacement si elle n'existe pas encore.
-export function RecipeImage({ image, style, iconSize = 28 }: RecipeImageProps) {
+// Remplacement : un emoji et une couleur douce par catégorie, au lieu d'une icône grise.
+const FALLBACK: Record<Category, { emoji: string; tint: keyof ColorPalette }> = {
+  entree: { emoji: '🥗', tint: 'secondarySoft' },
+  plat: { emoji: '🍲', tint: 'primarySoft' },
+  dessert: { emoji: '🍰', tint: 'errorSoft' },
+  'petit-dejeuner': { emoji: '🥞', tint: 'warningSoft' },
+  snack: { emoji: '🥪', tint: 'surfaceAlt' },
+};
+
+// Affiche la photo de la recette, ou l'illustration de sa catégorie si elle n'en a pas.
+export function RecipeImage({ image, category, style, iconSize = 32 }: RecipeImageProps) {
   const { theme } = useTheme();
   const source = getRecipeImage(image);
+  const fallback = category ? FALLBACK[category] : { emoji: '🍽️', tint: 'primarySoft' as const };
 
   return (
-    <View style={[styles.base, { backgroundColor: theme.colors.primarySoft, borderRadius: theme.radius.md }, style]}>
+    <View style={[styles.base, { backgroundColor: theme.colors[fallback.tint], borderRadius: theme.radius.md }, style]}>
       {source ? (
-        <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={source} style={styles.photo} resizeMode="cover" fadeDuration={150} />
       ) : (
-        <Icon icon={UtensilsCrossed} size={iconSize} color="onPrimarySoft" />
+        <Text style={{ fontSize: iconSize * 1.3 }} accessibilityElementsHidden importantForAccessibility="no">
+          {fallback.emoji}
+        </Text>
       )}
     </View>
   );
@@ -28,4 +41,7 @@ export function RecipeImage({ image, style, iconSize = 28 }: RecipeImageProps) {
 
 const styles = StyleSheet.create({
   base: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  // Largeur et hauteur explicites : sur Android, une image require() reçoit sinon la taille
+  // du fichier (600 × 600) et seul son coin haut-gauche apparaît dans le cadre.
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
 });
