@@ -19,7 +19,7 @@ export function ServingsStepper({ value, onChange, min = 1, max = 8 }: ServingsS
     <View
       style={[
         styles.row,
-        { borderColor: colors.primary, borderRadius: theme.radius.md, backgroundColor: colors.surface },
+        { borderColor: colors.primary, borderRadius: theme.radius.full, backgroundColor: colors.surface },
       ]}
     >
       <IconButton

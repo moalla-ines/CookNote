@@ -181,7 +181,7 @@ function RecipeDetailContent({ recipe, onBack }: { recipe: Recipe; onBack: () =>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
         <Badge label={`${recipe.durationMin} min`} icon={Clock} />
         <Badge label={DIFFICULTY_LABELS[recipe.difficulty]} tone={difficultyTone[recipe.difficulty]} />
-        <Badge label={CATEGORY_LABELS[recipe.category]} tone="primary" />
+        <Badge label={CATEGORY_LABELS[recipe.category]} tone="accent" />
       </View>
 
       <View style={{ gap: spacing.sm }}>

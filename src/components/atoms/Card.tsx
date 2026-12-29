@@ -1,16 +1,17 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
-import { useTheme } from '@/theme';
+import { cardShadow, useTheme } from '@/theme';
 
-// Surface blanche (brune en sombre) avec une bordure fine : base des cartes.
+// Surface avec une ombre douce (bordure fine en mode sombre) : base des cartes.
 export function Card({ style, ...rest }: ViewProps) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   return (
     <View
       style={[
         styles.base,
+        cardShadow(mode),
         {
           backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
+          borderColor: mode === 'dark' ? theme.colors.border : 'transparent',
           borderRadius: theme.radius.lg,
           padding: theme.spacing.lg,
         },

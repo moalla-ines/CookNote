@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Link } from 'lucide-react-native';
-import { useTheme } from '@/theme';
+import { cardShadow, useTheme } from '@/theme';
 import type { JournalEntry } from '@/types';
 import { AppText } from '@/components/atoms/AppText';
 import { Badge } from '@/components/atoms/Badge';
@@ -15,7 +15,7 @@ export interface JournalEntryCardProps {
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
-  const { theme } = useTheme();
+  const { theme, mode } = useTheme();
   const { colors, spacing } = theme;
 
   return (
@@ -25,13 +25,14 @@ export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
+        cardShadow(mode),
         {
           gap: spacing.md,
           padding: spacing.lg,
           backgroundColor: colors.surface,
-          borderColor: colors.border,
+          borderColor: mode === 'dark' ? colors.border : 'transparent',
           borderRadius: theme.radius.lg,
-          opacity: pressed ? 0.85 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}
     >

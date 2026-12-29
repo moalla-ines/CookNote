@@ -60,7 +60,7 @@ export function ShoppingListScreen({ navigation }: AppTabScreenProps<'ShoppingTa
                 <View
                   style={[
                     styles.fill,
-                    { width: `${Math.round((checked / total) * 100)}%`, backgroundColor: colors.secondary, borderRadius: radius.full },
+                    { width: `${Math.round((checked / total) * 100)}%`, backgroundColor: colors.primary, borderRadius: radius.full },
                   ]}
                 />
               </View>

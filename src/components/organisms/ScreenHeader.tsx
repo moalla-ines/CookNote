@@ -9,7 +9,7 @@ import { IconButton } from '@/components/atoms/IconButton';
 export interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
-  // brand : logo CookNote en orange (écran Découvrir).
+  // brand : logo CookNote en couleur principale (écran Découvrir).
   brand?: boolean;
   onBack?: () => void;
   right?: ReactNode;

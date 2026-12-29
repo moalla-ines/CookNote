@@ -6,5 +6,5 @@ import type { ThemeMode } from './themes';
 export function cardShadow(mode: ThemeMode): ViewStyle {
   return mode === 'dark'
     ? {}
-    : { elevation: 3, shadowColor: '#5A3A1E', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } };
+    : { elevation: 3, shadowColor: '#1F3A2A', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } };
 }

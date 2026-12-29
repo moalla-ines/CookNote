@@ -4,6 +4,7 @@ import { useTheme } from '@/theme';
 import { DIFFICULTY_LABELS, type Recipe } from '@/types';
 import { AppText } from '@/components/atoms/AppText';
 import { Button } from '@/components/atoms/Button';
+import { PhotoGradient } from '@/components/atoms/PhotoGradient';
 import { RecipeImage } from '@/components/atoms/RecipeImage';
 
 export interface DailyRecipeHeroProps {
@@ -13,10 +14,10 @@ export interface DailyRecipeHeroProps {
   shuffling?: boolean;
 }
 
-// « Recette du jour » : grande image avec voile, infos et bouton pour en tirer une autre.
+// « Recette du jour » : grande image avec dégradé, infos et bouton pour en tirer une autre.
 export function DailyRecipeHero({ recipe, onPress, onShuffle, shuffling = false }: DailyRecipeHeroProps) {
   const { theme } = useTheme();
-  const { colors, spacing } = theme;
+  const { spacing } = theme;
   const meta = `${DIFFICULTY_LABELS[recipe.difficulty]} • ${recipe.durationMin} min • ${recipe.servings} pers.`;
 
   return (
@@ -27,7 +28,8 @@ export function DailyRecipeHero({ recipe, onPress, onShuffle, shuffling = false 
       style={[styles.base, { borderRadius: theme.radius.lg }]}
     >
       <RecipeImage image={recipe.image} category={recipe.category} style={StyleSheet.absoluteFill} iconSize={56} />
-      <View style={[styles.overlay, { backgroundColor: colors.overlay, padding: spacing.lg, gap: spacing.sm }]}>
+      <PhotoGradient />
+      <View style={{ padding: spacing.lg, gap: spacing.sm }}>
         <AppText variant="title" style={styles.white} numberOfLines={2}>
           {recipe.title}
         </AppText>
@@ -43,8 +45,7 @@ export function DailyRecipeHero({ recipe, onPress, onShuffle, shuffling = false 
 }
 
 const styles = StyleSheet.create({
-  base: { height: 220, overflow: 'hidden', justifyContent: 'flex-end' },
-  overlay: {},
+  base: { height: 270, overflow: 'hidden', justifyContent: 'flex-end' },
   white: { color: '#FFFFFF' },
   action: { alignSelf: 'flex-start', marginTop: 4 },
 });

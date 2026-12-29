@@ -5,7 +5,7 @@ import { AppText } from './AppText';
 import { Icon } from './Icon';
 
 // primary : action principale (une seule par écran) ; secondary : pastel ;
-// outline : bordure orange discrète ; ghost : simple texte.
+// outline : bordure de la couleur principale ; ghost : simple texte.
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 export type ButtonSize = 'md' | 'sm';
 
@@ -51,7 +51,7 @@ export function Button({
           minHeight: size === 'md' ? 50 : 38,
           backgroundColor: look.bg,
           borderColor: look.border,
-          borderRadius: theme.radius.md,
+          borderRadius: theme.radius.full,
           paddingHorizontal: size === 'md' ? theme.spacing.lg : theme.spacing.md,
           opacity: isDisabled ? 0.45 : pressed ? 0.8 : 1,
         },

@@ -32,8 +32,8 @@ export function SearchBar({
           {
             backgroundColor: colors.surface,
             borderColor: colors.border,
-            borderRadius: theme.radius.md,
-            paddingHorizontal: spacing.md,
+            borderRadius: theme.radius.full,
+            paddingHorizontal: spacing.lg,
             gap: spacing.sm,
           },
         ]}
