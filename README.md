@@ -127,7 +127,7 @@ src/
 
 Les données circulent ainsi : **écran → store Zustand → repository (catalogue) ou middleware `persist` (MMKV)**. Aucun écran n'importe le JSON ni MMKV.
 
-- **Atomic Design** : 8 atomes (`AppText`, `Button`, `Input`, `Badge`, `Card`, `Icon`, `IconButton`, `RecipeImage`), 19 molécules, 7 organismes et le template `AppLayout` (zone sûre, barre d'état, header, clavier, défilement).
+- **Atomic Design** : 9 atomes (`AppText`, `Button`, `Input`, `Badge`, `Card`, `Icon`, `IconButton`, `RecipeImage`, `PhotoGradient`), 19 molécules, 7 organismes et le template `AppLayout` (zone sûre, barre d'état, header, clavier, défilement).
 - **Alias** `@/` vers `src/` (tsconfig + babel-plugin-module-resolver).
 
 ### Données
@@ -173,19 +173,18 @@ Le bouton QR de la fiche recette génère aussi un code scannable.
 ## Bonus réalisés
 - QR code de partage d'une recette (`react-native-qrcode-svg`).
 - Suppression du compte et de toutes ses données, photos comprises.
-- Tests unitaires (Jest) : `scaleQuantity`, validateurs, stores (auth, favoris, courses, recettes, carnet, suppression de compte).
+- Tests unitaires (Jest, 34 tests) : validateurs, QR code, stores (auth, favoris, courses avec recalcul des quantités, recettes, carnet, thème par compte, suppression de compte).
 
 ## Répartition des tâches
 Projet réalisé **seule (monôme)** par Ines Moalla : conception, design, code, tests et documentation.
 
 > Dans `git shortlog -sn`, deux noms apparaissent : `inesmoalla` (commits faits sur mon PC) et `Ines Moalla` (merges des pull requests faits sur GitHub). Il s'agit de la même personne et du même compte GitHub.
 
-| Semaine | Travail |
-|---|---|
-| S1 | Projet CLI, TypeScript strict, architecture, thème, atomes et molécules, navigation, inscription et connexion |
-| S2 | Catalogue JSON et repository, Découvrir, recherche, détail, favoris, recettes personnelles, liste de courses |
-| S3 | Carnet (caméra, galerie, QR), icône, bootsplash, statistiques, finitions, README, APK |
+| Étape | Dates | Travail |
+|---|---|---|
+| 1 | 20–21 déc. | Projet CLI, TypeScript strict, architecture, thème, atomes et molécules, navigation, inscription et connexion |
+| 2 | 22–25 déc. | Catalogue JSON et repository, Découvrir, recherche, détail, favoris, recettes personnelles, liste de courses |
+| 3 | 27–29 déc. | Carnet (caméra, galerie, QR), icône, bootsplash, statistiques, finitions, README, APK |
 
 ## Crédits
 - Icônes : [Lucide](https://lucide.dev) (licence ISC).
-- Photos des recettes : à compléter (source des images).
