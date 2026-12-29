@@ -13,8 +13,8 @@ export interface RecipeImageProps {
 
 // Remplacement : un emoji et une couleur douce par catégorie, au lieu d'une icône grise.
 const FALLBACK: Record<Category, { emoji: string; tint: keyof ColorPalette }> = {
-  entree: { emoji: '🥗', tint: 'secondarySoft' },
-  plat: { emoji: '🍲', tint: 'primarySoft' },
+  entree: { emoji: '🥗', tint: 'primarySoft' },
+  plat: { emoji: '🍲', tint: 'secondarySoft' },
   dessert: { emoji: '🍰', tint: 'errorSoft' },
   'petit-dejeuner': { emoji: '🥞', tint: 'warningSoft' },
   snack: { emoji: '🥪', tint: 'surfaceAlt' },

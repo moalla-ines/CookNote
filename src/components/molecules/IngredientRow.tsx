@@ -14,7 +14,7 @@ export function IngredientRow({ ingredient }: IngredientRowProps) {
   const { theme } = useTheme();
   return (
     <View style={[styles.row, { gap: theme.spacing.sm, paddingVertical: theme.spacing.xs }]}>
-      <Icon icon={Check} size={18} color="secondary" />
+      <Icon icon={Check} size={18} color="primary" />
       <AppText style={styles.text}>
         {ingredient.name}
         <AppText color="textMuted"> — {formatQuantity(ingredient.quantity)} {ingredient.unit}</AppText>

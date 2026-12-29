@@ -28,7 +28,7 @@ export function ShoppingItemRow({ item, onToggle }: ShoppingItemRowProps) {
         { gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, borderBottomColor: colors.border, backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <Icon icon={item.checked ? SquareCheck : Square} size={24} color={item.checked ? 'secondary' : 'textMuted'} />
+      <Icon icon={item.checked ? SquareCheck : Square} size={24} color={item.checked ? 'primary' : 'textMuted'} />
       <AppText color={item.checked ? 'textMuted' : 'text'} style={[styles.text, item.checked && styles.checked]}>
         {label}
       </AppText>

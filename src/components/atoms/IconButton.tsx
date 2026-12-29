@@ -50,7 +50,7 @@ export function IconButton({
         {
           width: size,
           height: size,
-          borderRadius: theme.radius.md,
+          borderRadius: theme.radius.full,
           backgroundColor: look.bg,
           borderColor: look.border,
           opacity: disabled ? 0.4 : pressed ? 0.7 : 1,

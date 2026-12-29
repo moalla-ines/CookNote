@@ -171,7 +171,7 @@ export function DiscoverScreen({ navigation }: DiscoverStackScreenProps<'Discove
 
   // ---------- Accueil : recette du jour + catégories ----------
   const listHeader = (
-    <View style={{ gap: spacing.lg, marginBottom: spacing.xs }}>
+    <View style={{ gap: spacing.xl, marginBottom: spacing.sm }}>
       {searchHeader}
       <AppText variant="subtitle">Recette du jour</AppText>
       {dailyRecipe ? (
@@ -193,7 +193,7 @@ export function DiscoverScreen({ navigation }: DiscoverStackScreenProps<'Discove
   // Carrousel horizontal : une FlatList horizontale dans une liste verticale ne pose pas
   // de problème de défilement (axes différents).
   const listFooter = (
-    <View style={{ gap: spacing.md }}>
+    <View style={{ gap: spacing.md, marginTop: spacing.md }}>
       <AppText variant="subtitle">Recettes rapides (≤ 20 min)</AppText>
       <FlatList
         horizontal

@@ -4,7 +4,7 @@ import { useTheme, type ColorPalette } from '@/theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 
-export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
+export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'error';
 
 export interface BadgeProps {
   label: string;
@@ -19,8 +19,8 @@ export function Badge({ label, tone = 'neutral', icon }: BadgeProps) {
 
   const looks: Record<BadgeTone, { bg: string; fg: keyof ColorPalette }> = {
     neutral: { bg: colors.surfaceAlt, fg: 'textMuted' },
-    primary: { bg: colors.primarySoft, fg: 'onPrimarySoft' },
-    success: { bg: colors.secondarySoft, fg: 'onSecondarySoft' },
+    accent: { bg: colors.secondarySoft, fg: 'onSecondarySoft' },
+    success: { bg: colors.primarySoft, fg: 'onPrimarySoft' },
     warning: { bg: colors.warningSoft, fg: 'onWarningSoft' },
     error: { bg: colors.errorSoft, fg: 'onErrorSoft' },
   };

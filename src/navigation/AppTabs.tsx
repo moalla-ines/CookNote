@@ -1,3 +1,4 @@
+import { StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { BookOpen, Compass, NotebookPen, ShoppingCart, type LucideIcon } from 'lucide-react-native';
 import { useTheme } from '@/theme';
@@ -17,7 +18,7 @@ const TAB_ICONS: Record<keyof AppTabParamList, LucideIcon> = {
 
 export function AppTabs() {
   const { theme } = useTheme();
-  const { colors } = theme;
+  const { colors, radius } = theme;
 
   return (
     <Tab.Navigator
@@ -28,7 +29,10 @@ export function AppTabs() {
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         tabBarIcon: ({ focused }) => (
-          <Icon icon={TAB_ICONS[route.name]} size={22} color={focused ? 'primary' : 'textMuted'} />
+          // Pastille colorée derrière l'icône de l'onglet actif.
+          <View style={[styles.pill, focused && { backgroundColor: colors.primarySoft, borderRadius: radius.full }]}>
+            <Icon icon={TAB_ICONS[route.name]} size={20} color={focused ? 'onPrimarySoft' : 'textMuted'} />
+          </View>
         ),
       })}
     >
@@ -39,3 +43,7 @@ export function AppTabs() {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  pill: { width: 56, height: 28, alignItems: 'center', justifyContent: 'center' },
+});
