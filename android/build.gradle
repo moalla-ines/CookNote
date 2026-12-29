@@ -17,5 +17,16 @@ buildscript {
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
     }
 }
-
+// Force toutes les librairies natives à compiler avec le même SDK que l'app (37).
+// react-native-image-picker impose le SDK 35, alors que fbjni 0.8.1 exige au moins le 36
+// pour la version release.
+subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty("android") && project.name != "app") {
+            project.android {
+                compileSdkVersion rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+}
 apply plugin: "com.facebook.react.rootproject"
